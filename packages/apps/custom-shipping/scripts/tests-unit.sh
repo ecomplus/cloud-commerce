@@ -12,4 +12,4 @@ if [ ! -d lib ]; then
   exit 1
 fi
 
-node --test tests-unit/
+node --test 'tests-unit/*.test.mjs'
