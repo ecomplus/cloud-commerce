@@ -74,6 +74,6 @@
   "devDependencies": {
     "@cloudcommerce/eslint": "workspace:*",
     "@cloudcommerce/types": "workspace:*",
-    "@types/react": "^18.3.32"
+    "@types/react": "^19.3.3"
   }
 }
