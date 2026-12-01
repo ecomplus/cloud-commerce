@@ -7,5 +7,5 @@ elif [ -z "$CORREIOS_USER" ]; then
 elif [ -z "$CORREIOS_ACCESS_CODE" ]; then
   echo -e "CORREIOS_ACCESS_CODE not set\n"
 else
-  node --test tests/
+  node --test 'tests/*.test.mjs'
 fi
