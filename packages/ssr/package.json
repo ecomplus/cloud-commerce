@@ -43,7 +43,6 @@
     "axios": "^1.21.1",
     "firebase-admin": "^13.10.0",
     "firebase-functions": "^7.4.0",
-    "html-minifier": "^4.0.0",
     "mitt": "^3.0.1",
     "mrmime": "^2.0.1",
     "vue": "^3.5.46",
@@ -52,7 +51,6 @@
   "devDependencies": {
     "@cloudcommerce/types": "workspace:*",
     "@firebase/app-types": "^0.9.6",
-    "@types/html-minifier": "^4.0.6",
     "typescript": "~5.9.3"
   }
 }
