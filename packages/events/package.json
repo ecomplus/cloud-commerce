@@ -57,7 +57,7 @@
     "@cloudcommerce/app-yapay": "workspace:*",
     "@cloudcommerce/firebase": "workspace:*",
     "@cloudcommerce/ssr": "workspace:*",
-    "firebase-admin": "^13.10.0",
+    "firebase-admin": "^14.5.1",
     "firebase-functions": "^7.4.0",
     "source-map-support": "^0.5.21"
   },
