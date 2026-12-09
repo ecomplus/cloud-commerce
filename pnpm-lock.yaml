@@ -66,11 +66,11 @@ importers:
   ecomplus-stores/barradoce:
     dependencies:
       '@cloudcommerce/cli':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/cli
     devDependencies:
       '@cloudcommerce/eslint':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/eslint
       husky:
         specifier: ^9.1.7
@@ -82,25 +82,25 @@ importers:
   ecomplus-stores/barradoce/functions/many:
     dependencies:
       '@cloudcommerce/feeds':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/feeds
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/passport':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/passport
 
   ecomplus-stores/barradoce/functions/ssr:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/ssr':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/ssr
       '@headlessui/vue':
         specifier: ^1.7.23
@@ -113,13 +113,13 @@ importers:
         version: 4.2.4
     devDependencies:
       '@cloudcommerce/i18n':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/i18n
       '@cloudcommerce/storefront':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/storefront
       '@cloudcommerce/types':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/types
       '@iconify-json/mingcute':
         specifier: ^1.1.18
@@ -131,16 +131,16 @@ importers:
   ecomplus-stores/barradoce/functions/with-apps:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.1
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/events':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/events
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/modules':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/modules
       ajv:
         specifier: ^8.20.0
@@ -152,17 +152,17 @@ importers:
         specifier: ^1.20.0
         version: 1.21.1
       firebase-admin:
-        specifier: ^13.10.0
-        version: 13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
+        specifier: ^14.5.1
+        version: 14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
 
   ecomplus-stores/efacini:
     dependencies:
       '@cloudcommerce/cli':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/cli
     devDependencies:
       '@cloudcommerce/eslint':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/eslint
       husky:
         specifier: ^9.1.7
@@ -174,25 +174,25 @@ importers:
   ecomplus-stores/efacini/functions/many:
     dependencies:
       '@cloudcommerce/feeds':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/feeds
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/passport':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/passport
 
   ecomplus-stores/efacini/functions/ssr:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/ssr':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/ssr
       '@headlessui/vue':
         specifier: ^1.7.23
@@ -202,13 +202,13 @@ importers:
         version: 4.0.2
     devDependencies:
       '@cloudcommerce/i18n':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/i18n
       '@cloudcommerce/storefront':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/storefront
       '@cloudcommerce/types':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/types
       '@iconify-json/clarity':
         specifier: ^1.2.4
@@ -223,23 +223,23 @@ importers:
   ecomplus-stores/efacini/functions/with-apps:
     dependencies:
       '@cloudcommerce/events':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/events
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/modules':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/modules
 
   ecomplus-stores/forjaestelar:
     dependencies:
       '@cloudcommerce/cli':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/cli
     devDependencies:
       '@cloudcommerce/eslint':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/eslint
       husky:
         specifier: ^9.1.7
@@ -251,25 +251,25 @@ importers:
   ecomplus-stores/forjaestelar/functions/many:
     dependencies:
       '@cloudcommerce/feeds':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/feeds
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/passport':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/passport
 
   ecomplus-stores/forjaestelar/functions/ssr:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/ssr':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/ssr
       '@headlessui/vue':
         specifier: ^1.7.23
@@ -279,13 +279,13 @@ importers:
         version: 4.0.2
     devDependencies:
       '@cloudcommerce/i18n':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/i18n
       '@cloudcommerce/storefront':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/storefront
       '@cloudcommerce/types':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/types
       photoswipe:
         specifier: ^5.4.4
@@ -294,23 +294,23 @@ importers:
   ecomplus-stores/forjaestelar/functions/with-apps:
     dependencies:
       '@cloudcommerce/events':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/events
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/modules':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/modules
 
   ecomplus-stores/mundoquadri:
     dependencies:
       '@cloudcommerce/cli':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/cli
     devDependencies:
       '@cloudcommerce/eslint':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/eslint
       husky:
         specifier: ^9.1.7
@@ -322,25 +322,25 @@ importers:
   ecomplus-stores/mundoquadri/functions/many:
     dependencies:
       '@cloudcommerce/feeds':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/feeds
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/passport':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/passport
 
   ecomplus-stores/mundoquadri/functions/ssr:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/ssr':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/ssr
       '@headlessui/vue':
         specifier: ^1.7.23
@@ -353,13 +353,13 @@ importers:
         version: 4.0.2
     devDependencies:
       '@cloudcommerce/i18n':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/i18n
       '@cloudcommerce/storefront':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/storefront
       '@cloudcommerce/types':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/types
       photoswipe:
         specifier: ^5.4.4
@@ -368,23 +368,23 @@ importers:
   ecomplus-stores/mundoquadri/functions/with-apps:
     dependencies:
       '@cloudcommerce/events':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/events
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/modules':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/modules
 
   ecomplus-stores/oportodamusica:
     dependencies:
       '@cloudcommerce/cli':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/cli
     devDependencies:
       '@cloudcommerce/eslint':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/eslint
       husky:
         specifier: ^9.1.7
@@ -396,37 +396,37 @@ importers:
   ecomplus-stores/oportodamusica/functions/many:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.63.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/emails':
-        specifier: ^2.63.2
+        specifier: ^2.65.3
         version: link:../../../../packages/emails
       '@cloudcommerce/feeds':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/feeds
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/passport':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/passport
       firebase-admin:
-        specifier: ^13.10.0
-        version: 13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
+        specifier: ^14.5.1
+        version: 14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
       firebase-functions:
-        specifier: ^7.3.2
-        version: 7.4.0(firebase-admin@13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2))
+        specifier: ^7.4.0
+        version: 7.4.0(firebase-admin@14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2))
 
   ecomplus-stores/oportodamusica/functions/ssr:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/ssr':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/ssr
       '@fontsource-variable/archivo':
         specifier: ^5.3.0
@@ -445,13 +445,13 @@ importers:
         version: 4.0.2
     devDependencies:
       '@cloudcommerce/i18n':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/i18n
       '@cloudcommerce/storefront':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/storefront
       '@cloudcommerce/types':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/types
       photoswipe:
         specifier: ^5.4.4
@@ -460,32 +460,32 @@ importers:
   ecomplus-stores/oportodamusica/functions/with-apps:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.63.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/events':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/events
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/modules':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/modules
       firebase-admin:
-        specifier: ^13.10.0
-        version: 13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
+        specifier: ^14.5.1
+        version: 14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
       firebase-functions:
-        specifier: ^7.3.2
-        version: 7.4.0(firebase-admin@13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2))
+        specifier: ^7.4.0
+        version: 7.4.0(firebase-admin@14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2))
 
   ecomplus-stores/tiasonia:
     dependencies:
       '@cloudcommerce/cli':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/cli
     devDependencies:
       '@cloudcommerce/eslint':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../packages/eslint
       husky:
         specifier: ^9.1.7
@@ -497,16 +497,16 @@ importers:
   ecomplus-stores/tiasonia/functions/many:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.29.8
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/feeds':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/feeds
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/passport':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/passport
       '@ecomplus/client':
         specifier: ^2.4.0
@@ -515,13 +515,13 @@ importers:
   ecomplus-stores/tiasonia/functions/ssr:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/ssr':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/ssr
       '@headlessui/vue':
         specifier: ^1.7.23
@@ -534,13 +534,13 @@ importers:
         version: 1.5.3
     devDependencies:
       '@cloudcommerce/i18n':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/i18n
       '@cloudcommerce/storefront':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/storefront
       '@cloudcommerce/types':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/types
       '@fontsource-variable/inter':
         specifier: 5.0.20
@@ -561,16 +561,16 @@ importers:
   ecomplus-stores/tiasonia/functions/with-apps:
     dependencies:
       '@cloudcommerce/api':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/api
       '@cloudcommerce/events':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/events
       '@cloudcommerce/firebase':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/firebase
       '@cloudcommerce/modules':
-        specifier: ^2.65.2
+        specifier: ^2.65.3
         version: link:../../../../packages/modules
       ajv:
         specifier: ^8.20.0
@@ -582,8 +582,8 @@ importers:
         specifier: ^1.21.1
         version: 1.21.1
       firebase-admin:
-        specifier: ^13.10.0
-        version: 13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
+        specifier: ^14.5.1
+        version: 14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
 
   packages/__skeleton:
     dependencies:
@@ -2804,17 +2804,9 @@ packages:
     resolution: {integrity: sha512-CM6Xm8P/eU59AgH94whcJxA4jaUUgH8Lj4Ki425yFlICEsOaw7Sc6XuezvrZGoXec+W5iVsQgPrZHnwF5g98Kg==}
     engines: {node: '>=22'}
 
-  '@google-cloud/firestore@7.11.6':
-    resolution: {integrity: sha512-EW/O8ktzwLfyWBOsNuhRoMi8lrC3clHM5LVFhGvO1HCsLozCOOXRAlHrYBoE6HL42Sc8yYMuCb2XqcnJ4OOEpw==}
-    engines: {node: '>=14.0.0'}
-
   '@google-cloud/firestore@9.4.1':
     resolution: {integrity: sha512-arD6dY7H8G1647OqxHmgxb3m1IYAAoVDm9ev/MW1meQRl1XuaNP8j/aGT5HPHTeaV/8AHZVGeXwOGTovWvIKIA==}
     engines: {node: '>=22'}
-
-  '@google-cloud/paginator@5.0.2':
-    resolution: {integrity: sha512-DJS3s0OVH4zFDB1PzjxAsHqJT6sKVbRwwML0ZBP9PbU7Yebtu/7SWMRzvO2J3nUi9pRNITCfu4LJeooM2w4pjg==}
-    engines: {node: '>=14.0.0'}
 
   '@google-cloud/paginator@6.0.0':
     resolution: {integrity: sha512-g5nmMnzC+94kBxOKkLGpK1ikvolTFCC3s2qtE4F+1EuArcJ7HHC23RDQVt3Ra3CqpUYZ+oXNKZ8n5Cn5yug8DA==}
@@ -2828,10 +2820,6 @@ packages:
     resolution: {integrity: sha512-9h0Gvw92EvPdE8AK8AgZPbMnH5ftDyPtKm7/KUfcJVaPEPjwGDsJd1QV0H8esBDV4II41R/2lDWH1epBqIoKUw==}
     engines: {node: '>=18'}
 
-  '@google-cloud/projectify@4.0.0':
-    resolution: {integrity: sha512-MmaX6HeSvyPbWGwFq7mXdo0uQZLGBYCwziiLIGq5JVX+/bdI3SAq6bP98trV5eTWfLuvsMcIC1YJOF2vfteLFA==}
-    engines: {node: '>=14.0.0'}
-
   '@google-cloud/projectify@5.0.0':
     resolution: {integrity: sha512-XXQLaIcLrOAMWvRrzz+mlUGtN6vlVNja3XQbMqRi/V7XJTAVwib3VcKd7oRwyZPkp7rBVlHGcaqdyGRrcnkhlA==}
     engines: {node: '>=18'}
@@ -2839,10 +2827,6 @@ packages:
   '@google-cloud/projectify@6.2.1':
     resolution: {integrity: sha512-PV9oy7VpQRXLuqKuU5RSOHFQyWgvw2sT9MoTGykja9j6c9pv5+ttKTJiFsccu500YYIGiz8JCOsb60PfKmiV/w==}
     engines: {node: '>=22'}
-
-  '@google-cloud/promisify@4.0.0':
-    resolution: {integrity: sha512-Orxzlfb9c67A15cq2JQEyVc7wEsmFBmHjZWZYQMUyJ1qivXyMwdyNOs9odi79hze+2zqdTtu1E19IM/FtqZ10g==}
-    engines: {node: '>=14'}
 
   '@google-cloud/promisify@5.0.0':
     resolution: {integrity: sha512-N8qS6dlORGHwk7WjGXKOSsLjIjNINCPicsOX6gyyLiYk7mq3MtII96NZ9N2ahwA2vnkLmZODOIH9rlNniYWvCQ==}
@@ -2854,10 +2838,6 @@ packages:
 
   '@google-cloud/pubsub@5.3.1':
     resolution: {integrity: sha512-xXAQBVVrFviWz8L8yDKEqv1ziVw/gMSpYHt3IxSYRSY0fTyjis+xOrKJILj8dd8PAUHGnGiAIYuTprflkE9jsQ==}
-    engines: {node: '>=18'}
-
-  '@google-cloud/storage@7.22.0':
-    resolution: {integrity: sha512-W98gTQOAntEeEQ7/pZxSQXxfUO5CiQcXJRsxBpUa6UU25n8YN/VtogPBi0H+MAmUrn/6bY/sBhFansoWEsr2/g==}
     engines: {node: '>=18'}
 
   '@google-cloud/storage@8.4.0':
@@ -3820,9 +3800,6 @@ packages:
 
   '@types/lodash@4.17.25':
     resolution: {integrity: sha512-+K1NIO8I+F9/wNulfVvu23QYd0Pe9/OCqRrim4NoYIf1VoEDL90Ve4ClzpyqBLc7NpGGWRvYNCKZ1BE/Jpf8dQ==}
-
-  '@types/long@4.0.2':
-    resolution: {integrity: sha512-MqTGEo5bj5t157U6fA/BiDynNkn0YknVdh48CMPkTSpFTVmvao5UQmm7uEF6xBEo7qIMAlY/JSleYaE6VOdpaA==}
 
   '@types/mdast@4.0.4':
     resolution: {integrity: sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==}
@@ -5370,10 +5347,6 @@ packages:
   extend@3.0.2:
     resolution: {integrity: sha512-fjquC59cD7CyW6urNXK0FBufkZcoiGG80wTuPujX590cB5Ttln20E2UB4S/WARVqhXffZl2LNgS+gQdPIIim/g==}
 
-  farmhash-modern@1.1.0:
-    resolution: {integrity: sha512-6ypT4XfgqJk/F3Yuv4SX26I3doUjt0GTG4a+JgWxXQpxXzTBq8fPUeGHfcYMMDPHJHm3yPOSjaeBwBGAHWXCdA==}
-    engines: {node: '>=18.0.0'}
-
   fast-deep-equal@3.1.3:
     resolution: {integrity: sha512-f3qQ9oQy9j2AhBe/H9VC91wLmKBCCU/gDOnKNAYG5hswO7BLKj09Hc5HYNz9cGI++xlpDCIgDaitVs03ATR84Q==}
 
@@ -5462,10 +5435,6 @@ packages:
 
   find-yarn-workspace-root2@1.2.16:
     resolution: {integrity: sha512-hr6hb1w8ePMpPVUK39S4RlwJzi+xPLuVuG8XlwXU3KD5Yn3qgBWVfy3AzNlDhWvE1EORCE65/Qm26rFQt3VLVA==}
-
-  firebase-admin@13.10.0:
-    resolution: {integrity: sha512-rbuCrJvYRwqBqvbccMS8fj/x2zsaMisdf5RQbRzQzr14Rbq9r2UlpuBHqWAwrO6c9dIRF56xF/xoepXsD5yDuQ==}
-    engines: {node: '>=18'}
 
   firebase-admin@14.5.1:
     resolution: {integrity: sha512-3NSWRREeFCET2tyiOd0ENvRFdagi9voBRGCiNbGSIRbwuMJh2Eh/dcmItNWd82rcqd+fyW5/77/oZOZxC27/sA==}
@@ -5577,10 +5546,6 @@ packages:
   fzf@0.5.2:
     resolution: {integrity: sha512-Tt4kuxLXFKHy8KT40zwsUPUkg1CrsgY25FxA2U/j/0WgEDCk3ddc/zLTCCcbSHX9FcKtLuVaDGtGE/STWC+j3Q==}
 
-  gaxios@6.7.1:
-    resolution: {integrity: sha512-LDODD4TMYx7XXdpwxAVRAIAuB0bzv0s+ywFonY46k126qzQHT9ygyoa9tncmOiQmmDrik65UYsEkv3lbfqQ3yQ==}
-    engines: {node: '>=14'}
-
   gaxios@7.1.3:
     resolution: {integrity: sha512-YGGyuEdVIjqxkxVH1pUTMY/XtmmsApXrCVv5EU25iX6inEPbV+VakJfLealkBtJN69AQmh1eGOdCl9Sm1UP6XQ==}
     engines: {node: '>=18'}
@@ -5592,10 +5557,6 @@ packages:
   gaxios@8.3.3:
     resolution: {integrity: sha512-zqPbbtW5bAOZ8BRjS7bxj5VG7PBY5PwKRxpku9NplLqAPmYMoXExL1KOdaK5fHvwRETu3bPplLEsFGDdUUlrpw==}
     engines: {node: '>=22'}
-
-  gcp-metadata@6.1.1:
-    resolution: {integrity: sha512-a4tiq7E0/5fTjxPAaH4jpjkSv/uCaU2p5KC6HVGrvl0cDjA8iBZv4vv1gyzlmK0ZUKqwpOyQMKzZQe3lTit77A==}
-    engines: {node: '>=14'}
 
   gcp-metadata@8.1.2:
     resolution: {integrity: sha512-zV/5HKTfCeKWnxG0Dmrw51hEWFGfcF2xiXqcA3+J90WDuP0SvoiSO5ORvcBsifmx/FoIjgQN3oNOGaQ5PhLFkg==}
@@ -5711,14 +5672,6 @@ packages:
     resolution: {integrity: sha512-RaYCDoeYIIFTRgH8hesSxqLrmtC2l+DB3cSCS/SN1TPGjI2VpPdJmF3bfRLUn8VvP/4I2Af9fsktw2f9SvVSVg==}
     engines: {node: '>=22'}
 
-  google-auth-library@9.15.1:
-    resolution: {integrity: sha512-Jb6Z0+nvECVz+2lzSMt9u98UsoakXxA2HGHMCxh+so3n90XgYWkq5dur19JAJV7ONiJY22yBTyJB1TSkvPq9Ng==}
-    engines: {node: '>=14'}
-
-  google-gax@4.6.1:
-    resolution: {integrity: sha512-V6eky/xz2mcKfAd1Ioxyd6nmA61gao3n01C+YeuIwu3vzM9EDR6wcVzMSIbLMDXWeoi9SHYctXuKYC5uJUT3eQ==}
-    engines: {node: '>=14'}
-
   google-gax@5.0.6:
     resolution: {integrity: sha512-1kGbqVQBZPAAu4+/R1XxPQKP0ydbNYoLAr4l0ZO2bMV0kLyLW4I1gAk++qBLWt7DPORTzmWRMsCZe86gDjShJA==}
     engines: {node: '>=18'}
@@ -5726,10 +5679,6 @@ packages:
   google-gax@6.17.0:
     resolution: {integrity: sha512-qitOd0t2mqRFaP2KGRVL+/refKafCVwbXQVodICQX93x/WbKyopMz0r5mdBsEjwctQ22ITZyrQeabRddpFeHXQ==}
     engines: {node: '>=22'}
-
-  google-logging-utils@0.0.2:
-    resolution: {integrity: sha512-NEgUnEcBiP5HrPzufUkBzJOD/Sxsco3rLNo1F1TNf7ieU8ryUzBhqba8r756CjLX7rn3fHl6iLEwPYuqpoKgQQ==}
-    engines: {node: '>=14'}
 
   google-logging-utils@1.1.3:
     resolution: {integrity: sha512-eAmLkjDjAFCVXg7A1unxHsLf961m6y17QFqXqAXGj/gVkKFrEICfStRfwUlGNfeCEjNRa32JEWOUTlYXPyyKvA==}
@@ -5752,10 +5701,6 @@ packages:
   gray-matter@4.0.3:
     resolution: {integrity: sha512-5v6yZd4JK3eMI3FqqCouswVqwugaA9r4dNZB1wwcmrD02QkV5H0y7XBQW8QwQqEaZY1pM9aqORSORhJRdNK44Q==}
     engines: {node: '>=6.0'}
-
-  gtoken@7.1.0:
-    resolution: {integrity: sha512-pCcEwRi+TKpMlxAQObHDQ56KawURgyAf6jtIY046fJ5tIv3zDe/LEIubckAO8fj6JnAxLdmWkUfNyulQ2iKdEw==}
-    engines: {node: '>=14.0.0'}
 
   h3@2.0.8:
     resolution: {integrity: sha512-ENuKlF9kC6E6PrvY1PUyE0qkrnnPTIt2/v48uyEEfTVfgoiqBCE0uwwf++2XrWwT1gxjQBDLQ8PAsmZVniKvTw==}
@@ -6127,10 +6072,6 @@ packages:
   is-stream-ended@0.1.4:
     resolution: {integrity: sha512-xj0XPvmr7bQFTvirqnFr50o0hQIh6ZItDqloxt5aJrR4NQsYeSsyFQERYGCAzfindAcnKjINnwEEgLx4IqVzQw==}
 
-  is-stream@2.0.1:
-    resolution: {integrity: sha512-hFoiJiTl63nn+kstHGBtewWSKnQLpyb155KHheA1l39uvtO9nWIop1p3udqPcUd/xbF1VLMO4n7OI6p7RbngDg==}
-    engines: {node: '>=8'}
-
   is-stream@4.0.1:
     resolution: {integrity: sha512-Dnz92NInDqYckGEUJv689RbRiTSEHCQ7wOVeALbkOz999YpqT46yMRIGtSNl2iCL1waAZSx40+h59NV/EwzV/A==}
     engines: {node: '>=18'}
@@ -6206,9 +6147,6 @@ packages:
   jiti@2.6.1:
     resolution: {integrity: sha512-ekilCSN1jwRvIbgeg/57YFh8qQDNbwDb9xT/qu2DAHbFFZUicIl4ygVaAvzveMhMVr3LnpSKTNnwt8PoOfmKhQ==}
     hasBin: true
-
-  jose@4.15.9:
-    resolution: {integrity: sha512-1vUQX+IdDMVPj4k8kOxgUqlcK518yluMuGZwqlr44FS1ppZB/5GWh4rZG89erpOBOJjU/OBsnCVFfapsRz6nEA==}
 
   jose@6.2.18:
     resolution: {integrity: sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==}
@@ -6299,10 +6237,6 @@ packages:
 
   jwa@2.0.1:
     resolution: {integrity: sha512-hRF04fqJIP8Abbkq5NKGN0Bbr3JxlQ+qhZufXVr0DvujKy93ZCbXZMHDL4EOtodSbCWxOqR8MS1tXA5hwqCXDg==}
-
-  jwks-rsa@3.2.2:
-    resolution: {integrity: sha512-BqTyEDV+lS8F2trk3A+qJnxV5Q9EqKCBJOPti3W97r7qTympCZjb7h2X6f2kc+0K3rsSTY1/6YG2eaXKoj497w==}
-    engines: {node: '>=14'}
 
   jwks-rsa@4.1.0:
     resolution: {integrity: sha512-sbkByqyATKYJP5F4RXj03N5TUNC0QLTjCAZvwTzC4BwJZ8e0/cWxN8YROnyUth2g1/ONWi4eSFHeu6oYalrc3Q==}
@@ -6464,9 +6398,6 @@ packages:
   lru-cache@6.0.0:
     resolution: {integrity: sha512-Jo6dJ04CmSjuznwJSS3pUeWmd/H0ffTlkXXgwZi+eq1UCmqQwCh+eLsYOYCwY991i2Fah4h1BEMCx4qThGbsiA==}
     engines: {node: '>=10'}
-
-  lru-memoizer@2.3.0:
-    resolution: {integrity: sha512-GXn7gyHAMhO13WSKrIiNfztwxodVsP8IoZ3XfrJV4yH2x0/OeTO/FIaAHTY5YekdGgW94njfuKmyyt1E0mR6Ug==}
 
   lru-memoizer@3.0.0:
     resolution: {integrity: sha512-m83w/cYXLdUIboKSPxzPAGfYnk+vqeDYXuoSrQRw1q+yVEd8IXhvMufN8Q5TIPe7e2jyX4SRNrDJI2Skw1yznQ==}
@@ -7197,10 +7128,6 @@ packages:
   property-information@6.5.0:
     resolution: {integrity: sha512-PgTgs/BlvHxOu8QuEN7wi5A0OmXaBcHpmCSTehcs6Uuu9IkDIEo13Hy7n898RHfrQ49vKCoGeWZSaAK01nwVig==}
 
-  proto3-json-serializer@2.0.2:
-    resolution: {integrity: sha512-SAzp/O4Yh02jGdRc+uIrGoe87dkN/XtwxfZ4ZyafJHymd79ozp5VG5nyZ7ygqPM5+cpLDjjGnYFUkngonyDPOQ==}
-    engines: {node: '>=14.0.0'}
-
   proto3-json-serializer@3.0.0:
     resolution: {integrity: sha512-mHPIc7zaJc26HMpgX5J7vXjliYv4Rnn5ICUyINudz76iY4zFMQHTaQXrTFn0EoHnRsLD6BE+OuHhQHFUU93I9A==}
     engines: {node: '>=18'}
@@ -7388,10 +7315,6 @@ packages:
 
   retext@9.0.0:
     resolution: {integrity: sha512-sbMDcpHCNjvlheSgMfEcVrZko3cDzdbe1x/e7G66dFp0Ff7Mldvi2uv6JkJQzdRcvLYE8CA8Oe8siQx8ZOgTcA==}
-
-  retry-request@7.0.2:
-    resolution: {integrity: sha512-dUOvLMJ0/JJYEn8NrpOaGNE7X3vpI5XlZS/u0ANjqtcZVKnIxP7IgCFwrKTxENw29emmwug53awKtaMm4i9g5w==}
-    engines: {node: '>=14'}
 
   retry-request@8.0.0:
     resolution: {integrity: sha512-dJkZNmyV9C8WKUmbdj1xcvVlXBSvsUQCkg89TCK8rD72RdSn9A2jlXlS2VuYSTHoPJjJEfUHhjNYrlvuksF9cg==}
@@ -7818,10 +7741,6 @@ packages:
     resolution: {integrity: sha512-I5OLOkPN3QDN2l1H/eGueuKaq32CdAcXt91WOF/bOfadtZD1WQ8/Fk28WsqDcGjIyhAW/GQDagYhVEjhuZUFyQ==}
     engines: {node: '>=22'}
 
-  teeny-request@9.0.0:
-    resolution: {integrity: sha512-resvxdc6Mgb7YEThw6G6bExlXKkv6+YbuzGg9xuXxSgxJF7Ozs+o8Y9+2R3sArdWdW8nOokoQb1yrpFB0pQK2g==}
-    engines: {node: '>=14'}
-
   text-extensions@1.9.0:
     resolution: {integrity: sha512-wiBrwC1EhBelW12Zy26JeOUkQ5mRu+5o8rpsJk5+2t+Y5vE7e842qtZDQ2g1NpX/29HdyFeJ4nSIhI47ENSxlQ==}
     engines: {node: '>=0.10'}
@@ -8146,11 +8065,6 @@ packages:
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
-
-  uuid@9.0.1:
-    resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
-    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
-    hasBin: true
 
   v8-compile-cache-lib@3.0.1:
     resolution: {integrity: sha512-wa7YjyUGfNZngI/vtK0UHAN+lgDCxBPCylVXGp0zu59Fz5aiGtNXaq3DhIov063MorB+VfufLh3JlF2KdTK3xg==}
@@ -9564,18 +9478,6 @@ snapshots:
       - supports-color
     optional: true
 
-  '@google-cloud/firestore@7.11.6':
-    dependencies:
-      '@opentelemetry/api': 1.10.0
-      fast-deep-equal: 3.1.3
-      functional-red-black-tree: 1.0.1
-      google-gax: 4.6.1
-      protobufjs: 7.6.6
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
   '@google-cloud/firestore@9.4.1':
     dependencies:
       '@google-cloud/firestore-api': 0.7.1
@@ -9586,12 +9488,6 @@ snapshots:
       protobufjs: 7.6.6
     transitivePeerDependencies:
       - supports-color
-    optional: true
-
-  '@google-cloud/paginator@5.0.2':
-    dependencies:
-      arrify: 2.0.1
-      extend: 3.0.2
     optional: true
 
   '@google-cloud/paginator@6.0.0':
@@ -9605,15 +9501,9 @@ snapshots:
 
   '@google-cloud/precise-date@5.0.0': {}
 
-  '@google-cloud/projectify@4.0.0':
-    optional: true
-
   '@google-cloud/projectify@5.0.0': {}
 
   '@google-cloud/projectify@6.2.1':
-    optional: true
-
-  '@google-cloud/promisify@4.0.0':
     optional: true
 
   '@google-cloud/promisify@5.0.0': {}
@@ -9642,27 +9532,6 @@ snapshots:
       p-defer: 3.0.0
     transitivePeerDependencies:
       - supports-color
-
-  '@google-cloud/storage@7.22.0':
-    dependencies:
-      '@google-cloud/paginator': 5.0.2
-      '@google-cloud/projectify': 4.0.0
-      '@google-cloud/promisify': 4.0.0
-      abort-controller: 3.0.0
-      async-retry: 1.3.3
-      duplexify: 4.1.3
-      fast-xml-parser: 5.12.1
-      gaxios: 6.7.1
-      google-auth-library: 9.15.1
-      html-entities: 2.6.0
-      mime: 3.0.0
-      p-limit: 3.1.0
-      retry-request: 7.0.2
-      teeny-request: 9.0.0
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
 
   '@google-cloud/storage@8.4.0':
     dependencies:
@@ -10401,9 +10270,6 @@ snapshots:
       '@types/node': 26.6.11
 
   '@types/lodash@4.17.25': {}
-
-  '@types/long@4.0.2':
-    optional: true
 
   '@types/mdast@4.0.4':
     dependencies:
@@ -12422,8 +12288,6 @@ snapshots:
 
   extend@3.0.2: {}
 
-  farmhash-modern@1.1.0: {}
-
   fast-deep-equal@3.1.3: {}
 
   fast-glob@3.3.3:
@@ -12527,25 +12391,6 @@ snapshots:
       micromatch: 4.0.8
       pkg-dir: 4.2.0
 
-  firebase-admin@13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2):
-    dependencies:
-      '@fastify/busboy': 3.2.6
-      '@firebase/database-compat': 2.1.8(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
-      '@firebase/database-types': 1.0.22
-      farmhash-modern: 1.1.0
-      fast-deep-equal: 3.1.3
-      google-auth-library: 10.6.1
-      jsonwebtoken: 9.0.3
-      jwks-rsa: 3.2.2
-    optionalDependencies:
-      '@google-cloud/firestore': 7.11.6
-      '@google-cloud/storage': 7.22.0
-    transitivePeerDependencies:
-      - '@firebase/app'
-      - '@firebase/app-compat'
-      - encoding
-      - supports-color
-
   firebase-admin@14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2):
     dependencies:
       '@fastify/busboy': 3.2.6
@@ -12561,17 +12406,6 @@ snapshots:
     transitivePeerDependencies:
       - '@firebase/app'
       - '@firebase/app-compat'
-      - supports-color
-
-  firebase-functions@7.4.0(firebase-admin@13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)):
-    dependencies:
-      '@types/cors': 2.8.17
-      '@types/express': 5.0.6
-      cors: 2.8.5
-      express: 5.2.1
-      firebase-admin: 13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
-      protobufjs: 7.5.4
-    transitivePeerDependencies:
       - supports-color
 
   firebase-functions@7.4.0(firebase-admin@14.5.1(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)):
@@ -12719,18 +12553,6 @@ snapshots:
 
   fzf@0.5.2: {}
 
-  gaxios@6.7.1:
-    dependencies:
-      extend: 3.0.2
-      https-proxy-agent: 7.0.6
-      is-stream: 2.0.1
-      node-fetch: 2.7.0
-      uuid: 9.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
   gaxios@7.1.3:
     dependencies:
       extend: 3.0.2
@@ -12747,7 +12569,6 @@ snapshots:
       node-fetch: 3.3.2
     transitivePeerDependencies:
       - supports-color
-    optional: true
 
   gaxios@8.3.3:
     dependencies:
@@ -12757,19 +12578,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  gcp-metadata@6.1.1:
-    dependencies:
-      gaxios: 6.7.1
-      google-logging-utils: 0.0.2
-      json-bigint: 1.0.0
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
   gcp-metadata@8.1.2:
     dependencies:
-      gaxios: 7.1.3
+      gaxios: 7.3.1
       google-logging-utils: 1.1.3
       json-bigint: 1.0.0
     transitivePeerDependencies:
@@ -12931,38 +12742,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  google-auth-library@9.15.1:
-    dependencies:
-      base64-js: 1.5.1
-      ecdsa-sig-formatter: 1.0.11
-      gaxios: 6.7.1
-      gcp-metadata: 6.1.1
-      gtoken: 7.1.0
-      jws: 4.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
-  google-gax@4.6.1:
-    dependencies:
-      '@grpc/grpc-js': 1.14.7
-      '@grpc/proto-loader': 0.7.13
-      '@types/long': 4.0.2
-      abort-controller: 3.0.0
-      duplexify: 4.1.3
-      google-auth-library: 9.15.1
-      node-fetch: 2.7.0
-      object-hash: 3.0.0
-      proto3-json-serializer: 2.0.2
-      protobufjs: 7.6.6
-      retry-request: 7.0.2
-      uuid: 9.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
   google-gax@5.0.6:
     dependencies:
       '@grpc/grpc-js': 1.12.6
@@ -12996,9 +12775,6 @@ snapshots:
       - supports-color
     optional: true
 
-  google-logging-utils@0.0.2:
-    optional: true
-
   google-logging-utils@1.1.3: {}
 
   google-logging-utils@2.2.0: {}
@@ -13015,15 +12791,6 @@ snapshots:
       kind-of: 6.0.3
       section-matter: 1.0.0
       strip-bom-string: 1.0.0
-
-  gtoken@7.1.0:
-    dependencies:
-      gaxios: 6.7.1
-      jws: 4.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
 
   h3@2.0.8(crossws@0.4.17(srvx@1.0.6)):
     dependencies:
@@ -13413,9 +13180,6 @@ snapshots:
 
   is-stream-ended@0.1.4: {}
 
-  is-stream@2.0.1:
-    optional: true
-
   is-stream@4.0.1: {}
 
   is-string@1.1.1:
@@ -13482,8 +13246,6 @@ snapshots:
   jiti@1.21.7: {}
 
   jiti@2.6.1: {}
-
-  jose@4.15.9: {}
 
   jose@6.2.18: {}
 
@@ -13602,16 +13364,6 @@ snapshots:
       buffer-equal-constant-time: 1.0.1
       ecdsa-sig-formatter: 1.0.11
       safe-buffer: 5.2.1
-
-  jwks-rsa@3.2.2:
-    dependencies:
-      '@types/jsonwebtoken': 9.0.10
-      debug: 4.4.3
-      jose: 4.15.9
-      limiter: 1.1.5
-      lru-memoizer: 2.3.0
-    transitivePeerDependencies:
-      - supports-color
 
   jwks-rsa@4.1.0:
     dependencies:
@@ -13779,11 +13531,6 @@ snapshots:
   lru-cache@6.0.0:
     dependencies:
       yallist: 4.0.0
-
-  lru-memoizer@2.3.0:
-    dependencies:
-      lodash.clonedeep: 4.5.0
-      lru-cache: 6.0.0
 
   lru-memoizer@3.0.0:
     dependencies:
@@ -14693,11 +14440,6 @@ snapshots:
 
   property-information@6.5.0: {}
 
-  proto3-json-serializer@2.0.2:
-    dependencies:
-      protobufjs: 7.6.6
-    optional: true
-
   proto3-json-serializer@3.0.0:
     dependencies:
       protobufjs: 7.5.4
@@ -14970,16 +14712,6 @@ snapshots:
       retext-latin: 4.0.0
       retext-stringify: 4.0.0
       unified: 11.0.5
-
-  retry-request@7.0.2:
-    dependencies:
-      '@types/request': 2.48.12
-      extend: 3.0.2
-      teeny-request: 9.0.0
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
 
   retry-request@8.0.0:
     dependencies:
@@ -15555,18 +15287,6 @@ snapshots:
       - supports-color
     optional: true
 
-  teeny-request@9.0.0:
-    dependencies:
-      http-proxy-agent: 5.0.0
-      https-proxy-agent: 5.0.1
-      node-fetch: 2.7.0
-      stream-events: 1.0.5
-      uuid: 9.0.1
-    transitivePeerDependencies:
-      - encoding
-      - supports-color
-    optional: true
-
   text-extensions@1.9.0: {}
 
   text-table@0.2.0: {}
@@ -15936,9 +15656,6 @@ snapshots:
       punycode: 2.3.1
 
   util-deprecate@1.0.2: {}
-
-  uuid@9.0.1:
-    optional: true
 
   v8-compile-cache-lib@3.0.1: {}
 
