@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.65.3](https://github.com/ecomplus/cloud-commerce/compare/v2.65.2...v2.65.3) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency dotenv to v18 ([453ebac](https://github.com/ecomplus/cloud-commerce/commit/453ebac4ccc695e90ae67d1630f7cbfbd55bb560))
+* **deps:** Update Firebase Admin SDK to v14 for all functions ([2d918b9](https://github.com/ecomplus/cloud-commerce/commit/2d918b9fa42ad3281b7753cf03ec95292cd301d5))
+* **deps:** update non-major dependencies ([0bed4b5](https://github.com/ecomplus/cloud-commerce/commit/0bed4b546cf2cbf087ebbaa3518edebf01f604aa))
+* **ssr:** Drop the unmaintained HTML minifier flagged by security alerts ([84a1816](https://github.com/ecomplus/cloud-commerce/commit/84a18163de81d8f42985d39b74fed9e52e5b79f2))
+
 ## [2.65.2](https://github.com/ecomplus/cloud-commerce/compare/v2.65.1...v2.65.2) (2026-11-23)
 
 
