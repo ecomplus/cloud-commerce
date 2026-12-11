@@ -112,6 +112,10 @@ inputs:
     description: 'App: Pagar.me API V5 token'
   pagarmev5-public-key: 
     description: 'App: Pagar.me API V5 public key'
+  mailjet-key:
+    description: 'App: Mailjet API key'
+  mailjet-secret:
+    description: 'App: Mailjet secret key'
   custom-dotenv:
     description: 'Raw `.env` file content to set additional env vars'
   passport-unverified-auth:
@@ -335,6 +339,8 @@ runs:
         CORREIOS_POSTCARD: ${{ inputs.correios-postcard-number }}
         PAGARMEV5_API_TOKEN: ${{ inputs.pagarmev5-api-token }}
         PAGARMEV5_PUBLIC_KEY: ${{ inputs.pagarmev5-public-key }}
+        MAILJET_KEY: ${{ inputs.mailjet-key }}
+        MAILJET_SECRET: ${{ inputs.mailjet-secret }}
         CUSTOM_DOTENV: ${{ inputs.custom-dotenv }}
       run: |
         export GAC_FILENAME=".gac-$RANDOM.json"
@@ -394,6 +400,8 @@ runs:
         CORREIOS_POSTCARD=$CORREIOS_POSTCARD
         PAGARMEV5_API_TOKEN=$PAGARMEV5_API_TOKEN
         PAGARMEV5_PUBLIC_KEY=$PAGARMEV5_PUBLIC_KEY
+        MAILJET_KEY=$MAILJET_KEY
+        MAILJET_SECRET=$MAILJET_SECRET
         " > functions/.env
         if [[ -f "functions/public.env" ]]; then
           cat functions/public.env >> functions/.env

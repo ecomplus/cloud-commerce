@@ -1,0 +1,9 @@
+{
+  "name": "Mailjet test store",
+  "lang": "pt_br",
+  "currency": "BRL",
+  "currency_symbol": "R$",
+  "domain": "www.mailjet-test.com.br",
+  "email": "contato@mailjet-test.com.br",
+  "logo": "/img/logo.png"
+}
