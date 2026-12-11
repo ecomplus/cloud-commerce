@@ -105,6 +105,51 @@ const sendOrderEmail = async (
   return true;
 };
 
+/** Buyer to be emailed, null when not found or with no email */
+const getCustomer = async (customerId: Customers['_id'], orderId: string) => {
+  try {
+    const { data: customer } = await api.get(`customers/${customerId}`);
+    if (customer.main_email) return customer as Customers;
+    logger.warn(`Customer ${customerId} has no email`, { orderId });
+  } catch (err: any) {
+    if ((err as ApiError).statusCode !== 404) throw err;
+    logger.warn(`Customer not found by id ${customerId}`, { orderId });
+  }
+  return null;
+};
+
+/** Sends the email for the last status of payments or fulfillments and set it notified */
+const notifyStatus = async (
+  order: Orders,
+  customer: Customers,
+  subresource: Subresource,
+  appData: MailjetAppData,
+) => {
+  const { trigger, record } = getOrderTrigger(order, subresource)!;
+  const statusField = subresource === 'payments_history'
+    ? 'financial_status' : 'fulfillment_status';
+  if (!order[statusField]) {
+    (order as Record<string, any>)[statusField] = { current: record.status };
+  }
+  try {
+    const isSent = await sendOrderEmail(order, customer, trigger, appData);
+    if (!isSent) return;
+  } catch (err: any) {
+    // Unexpected error, throw to retry the event
+    if (!(err instanceof MailjetError) || err.isRetryable) throw err;
+    logger.error(`Failed sending ${trigger} email for order ${order._id}: ${err.message}`, {
+      status: err.statusCode,
+      response: err.response,
+    });
+    return;
+  }
+  logger.info(`Sent ${trigger} email for order ${order._id}`);
+  // Email already sent, can't throw and retry if it fails to update the order
+  await api.patch(`orders/${order._id}/${subresource}/${record._id}`, {
+    customer_notified: true,
+  }).catch(logger.warn);
+};
+
 const handleApiEvent: ApiEventHandler = async ({
   evName,
   apiEvent,
@@ -132,49 +177,11 @@ const handleApiEvent: ApiEventHandler = async ({
       && getOrderTrigger(order, field);
   });
   if (!subresources.length) return null;
-  let customer: Customers;
-  try {
-    customer = (await api.get(`customers/${customerId}`)).data;
-  } catch (err: any) {
-    if ((err as ApiError).statusCode === 404) {
-      logger.warn(`Customer not found by id ${customerId}`, { orderId });
-      return null;
-    }
-    throw err;
-  }
-  if (!customer.main_email) {
-    logger.warn(`Customer ${customerId} has no email`, { orderId });
-    return null;
-  }
+  const customer = await getCustomer(customerId, orderId);
+  if (!customer) return null;
   for (let i = 0; i < subresources.length; i++) {
-    const subresource = subresources[i];
-    const { trigger, record } = getOrderTrigger(order, subresource)!;
-    const statusField = subresource === 'payments_history'
-      ? 'financial_status' : 'fulfillment_status';
-    if (!order[statusField]) {
-      (order as Record<string, any>)[statusField] = { current: record.status };
-    }
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      const isSent = await sendOrderEmail(order, customer, trigger, appData);
-      if (!isSent) continue;
-    } catch (err: any) {
-      if (err instanceof MailjetError && !err.isRetryable) {
-        logger.error(`Failed sending ${trigger} email for order ${orderId}: ${err.message}`, {
-          status: err.statusCode,
-          response: err.response,
-        });
-        continue;
-      }
-      // Unexpected error, throw to retry the event
-      throw err;
-    }
-    logger.info(`Sent ${trigger} email for order ${orderId}`);
-    // Email already sent, can't throw and retry if it fails to update the order
     // eslint-disable-next-line no-await-in-loop
-    await api.patch(`orders/${order._id}/${subresource}/${record._id}`, {
-      customer_notified: true,
-    }).catch(logger.warn);
+    await notifyStatus(order, customer, subresources[i], appData);
   }
   return null;
 };
