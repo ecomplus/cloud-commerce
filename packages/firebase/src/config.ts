@@ -169,6 +169,12 @@ export const configApps = {
       'customers-new',
     ] as ApiEventName[],
   },
+  mailjet: {
+    appId: 1242,
+    events: [
+      'orders-anyStatusSet',
+    ] as ApiEventName[],
+  },
   webhooksApp: {
     appId: 123113,
     events: [

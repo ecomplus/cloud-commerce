@@ -1,0 +1,76 @@
+import type { MailjetAuth } from './mailjet-api';
+import type { MailTrigger } from './mail-triggers';
+import mailTriggers from './mail-triggers';
+
+export type MailjetAppData = {
+  is_abandoned_after_days?: number,
+  mailjet_key?: string,
+  mailjet_secret?: string,
+  mailjet_from?: { name?: string, email?: string },
+  mailjet_templates?: Array<{ trigger?: string, id?: number }>,
+  lang?: string,
+  ignore_events?: string[],
+};
+
+type StoreInfo = { name?: string, contact_email?: string };
+
+// Default template for all triggers on e-com.plus Mailjet account
+const DEFAULT_TEMPLATE_ID = 3364381;
+
+/** Template set by merchant, trigger may be saved with the settings option label or its key */
+export const findTemplateId = (appData: MailjetAppData, trigger: MailTrigger) => {
+  const { label } = mailTriggers[trigger];
+  const template = Array.isArray(appData.mailjet_templates)
+    && appData.mailjet_templates.find((_template) => {
+      if (!_template?.trigger || !_template.id) return false;
+      return _template.trigger === label || _template.trigger === trigger;
+    });
+  return template ? Number(template.id) : undefined;
+};
+
+const parseAuth = (key?: string, secret?: string): MailjetAuth | undefined => {
+  return key && secret ? { key, secret } : undefined;
+};
+
+export const getAppAuth = (appData: MailjetAppData) => {
+  return parseAuth(appData.mailjet_key, appData.mailjet_secret);
+};
+
+export const getEnvAuth = () => {
+  return parseAuth(process.env.MAILJET_KEY, process.env.MAILJET_SECRET);
+};
+
+/** Mailjet account and template, with no template ID the default HTML email must be sent */
+export const getAuthAndTemplate = (
+  appData: MailjetAppData,
+  trigger: MailTrigger,
+): { auth: MailjetAuth, templateId?: number } | null => {
+  const appAuth = getAppAuth(appData);
+  const envAuth = getEnvAuth();
+  const auth = appAuth || envAuth;
+  if (!auth) return null;
+  const templateId = findTemplateId(appData, trigger);
+  if (templateId) return { auth, templateId };
+  if (envAuth) {
+    // Default template is not on merchant account
+    return {
+      auth: envAuth,
+      templateId: Number(process.env.MAILJET_TEMPLATE_ID) || DEFAULT_TEMPLATE_ID,
+    };
+  }
+  return { auth };
+};
+
+export const getAddresses = (appData: MailjetAppData, store: StoreInfo) => {
+  const { name, email } = appData.mailjet_from || {};
+  const { MAIL_SENDER, MAIL_SENDER_NAME, MAIL_REPLY_TO } = process.env;
+  const Name = name || MAIL_SENDER_NAME || store.name || '';
+  const replyEmail = email || MAIL_REPLY_TO || store.contact_email;
+  return {
+    from: {
+      Name,
+      Email: email || MAIL_SENDER || 'noreply@e-com.club',
+    },
+    merchant: replyEmail ? { Name, Email: replyEmail } : undefined,
+  };
+};
