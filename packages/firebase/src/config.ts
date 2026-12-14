@@ -5,6 +5,9 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import * as dotenv from 'dotenv';
 import _config, { BaseConfig } from '@cloudcommerce/config';
 import * as _logger from 'firebase-functions/logger';
+import { redactCardData } from './helpers/redact-card-data';
+
+export { redactCardData };
 
 if (
   !process.env.DEPLOY_REGION
@@ -250,7 +253,7 @@ export default config;
 
 export const asyncLocalStorage = new AsyncLocalStorage<{ execId: string }>();
 
-const secretHeaderRegex = /^(authorization|access-token|x-access-token|x-api-key|api-key|token|cookie)$/i;
+const secretHeaderRegex = /^(authorization|access-token|x-access-token|x-api-key|api-key|token|cookie|merchant-?key)$/i;
 
 const maskHeaders = (headers: any) => {
   if (!headers || typeof headers !== 'object') return headers;
@@ -301,8 +304,9 @@ const log = (level: 'info' | 'warn' | 'error', _msg: any, _d?: Record<string, an
   let msg = _msg;
   let d = _d;
   try {
-    msg = maskSecrets(_msg);
-    d = maskSecrets(_d);
+    // Card secrets are removed at any depth, including Axios request bodies
+    msg = maskSecrets(redactCardData(_msg));
+    d = maskSecrets(redactCardData(_d));
   } catch {
     // Unexpected object (e.g. throwing getter), log as received
   }

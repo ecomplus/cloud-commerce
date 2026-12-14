@@ -6,7 +6,7 @@ import type {
   Payment,
 } from '../types/index';
 import { fullName as getFullname } from '@ecomplus/utils';
-import config, { logger } from '@cloudcommerce/firebase/lib/config';
+import config, { logger, redactCardData } from '@cloudcommerce/firebase/lib/config';
 import { checkoutSchema } from '../index';
 import { ajv, sendRequestError } from './ajv';
 import fixItems from './functions-checkout/fix-items';
@@ -45,7 +45,10 @@ export default async (req: Request, res: Response) => {
     return sendRequestError(res, '@checkout', validate.errors);
   }
   const { items, ...newBody } = checkoutBody;
-  logger.info(`Checkout by ${checkoutBody.customer.main_email}`, { checkoutBody });
+  logger.info(`Checkout by ${checkoutBody.customer.main_email}`, {
+    // Never log card CVV/hash (PCI DSS) nor the full customer document
+    checkoutBody: redactCardData(checkoutBody, { maskDocNumber: true }),
+  });
   const newItems = await fixItems(items) as Exclude<OrderSet['items'], undefined>;
   const amount: Amount = {
     subtotal: 0,
