@@ -1,4 +1,4 @@
-import * as logger from 'firebase-functions/logger';
+import { logger } from '@cloudcommerce/firebase/lib/config';
 import axios from './create-axios.mjs';
 import { parseAddress } from './parses-utils.mjs';
 

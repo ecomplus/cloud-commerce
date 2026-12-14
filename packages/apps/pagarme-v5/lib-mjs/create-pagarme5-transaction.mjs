@@ -1,5 +1,4 @@
-import * as logger from 'firebase-functions/logger';
-import config from '@cloudcommerce/firebase/lib/config';
+import config, { logger, redactCardData } from '@cloudcommerce/firebase/lib/config';
 import { getFirestore } from 'firebase-admin/firestore';
 import addInstallments from './functions-lib/payments/add-installments.mjs';
 import { createSubscription, createPayment } from './functions-lib/pagarme/payment-subscription.mjs';
@@ -193,10 +192,10 @@ export default async (modBody) => {
       transaction,
     };
   } catch (error) {
+    // No card hash/CVV nor app hidden data (Pagar.me secret key) on logs
     logger.warn(`Failed transaction for ${orderId}`, {
-      params,
-      appData,
-      body: error.config?.data,
+      params: redactCardData(params, { maskDocNumber: true }),
+      body: redactCardData(error.config?.data),
       response: error.response?.data,
       status: error.response?.status,
     });

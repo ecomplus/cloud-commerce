@@ -1,4 +1,4 @@
-import { logger } from '@cloudcommerce/firebase/lib/config';
+import { logger, redactCardData } from '@cloudcommerce/firebase/lib/config';
 import axios from 'axios';
 
 // handle other modules endpoints directly
@@ -63,7 +63,7 @@ export default async (
     } catch (err: any) {
       logger.error(err);
       logger.warn(`Error on post to ${url}`, {
-        body,
+        body: redactCardData(body, { maskDocNumber: true }),
         response: err.response?.data,
       });
       msgErr.moreInfo = 'Unexpected error ';
