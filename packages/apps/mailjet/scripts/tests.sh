@@ -2,7 +2,7 @@
 
 # Store API and Mailjet requests are mocked, no credentials needed,
 # just stub env vars for `@cloudcommerce/firebase` config module.
-export SETTINGS_FILEPATH="$(pwd)/tests/settings.json"
+export SETTINGS_FILEPATH="$PWD/tests/settings.json"
 export ECOM_STORE_ID="${ECOM_STORE_ID:-1011}"
 export ECOM_AUTHENTICATION_ID="${ECOM_AUTHENTICATION_ID:-000000000000000000000000}"
 export ECOM_API_KEY="${ECOM_API_KEY:-test}"
