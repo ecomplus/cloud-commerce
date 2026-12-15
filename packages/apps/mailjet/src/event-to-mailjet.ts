@@ -17,6 +17,37 @@ type Subresource = 'payments_history' | 'fulfillments';
 type StatusRecord = Exclude<Orders['payments_history'], undefined>[0]
   | Exclude<Orders['fulfillments'], undefined>[0];
 
+const sortByLastDate = (a: StatusRecord, b: StatusRecord) => {
+  if (!a.date_time || !b.date_time || a.date_time === b.date_time) return 0;
+  return a.date_time > b.date_time ? -1 : 1;
+};
+
+// Negative statuses keep their own email even on the first payment notification
+const NOT_NEW_ORDER_STATUSES: string[] = ['unauthorized', 'in_dispute', 'refunded', 'voided'];
+
+/** Payment email trigger, null when the status must not be notified now */
+const getPaymentTrigger = (
+  order: Orders,
+  status: MailTrigger,
+  isFirstNotification: boolean,
+): MailTrigger | null => {
+  if (
+    isFirstNotification
+    && order.status !== 'cancelled'
+    && !NOT_NEW_ORDER_STATUSES.includes(status)
+  ) {
+    return 'new_order';
+  }
+  if (
+    status === 'under_analysis'
+    && Date.now() - new Date(order.created_at).getTime() <= 1000 * 60 * 3
+  ) {
+    // Skipping "under analysis" just after the order creation
+    return null;
+  }
+  return status;
+};
+
 /* Last status record not yet notified and the respective email trigger,
 the first payment notification is always for a new order */
 export const getOrderTrigger = (
@@ -24,36 +55,15 @@ export const getOrderTrigger = (
   subresource: Subresource,
 ): { trigger: MailTrigger, record: StatusRecord } | null => {
   const records = [...(order[subresource] || [])] as StatusRecord[];
-  records.sort((a, b) => {
-    if (!a.date_time || !b.date_time || a.date_time === b.date_time) return 0;
-    return a.date_time > b.date_time ? -1 : 1;
-  });
+  records.sort(sortByLastDate);
   const record = records.find(({ status }) => checkOrderStatus(status));
   if (!record || record.customer_notified) return null;
   const status = record.status as MailTrigger;
   const lastNotification = records.find((_record) => _record.customer_notified);
   if (lastNotification?.status === status) return null;
-  if (subresource === 'payments_history') {
-    if (!lastNotification && order.status !== 'cancelled') {
-      switch (status) {
-        case 'unauthorized':
-        case 'in_dispute':
-        case 'refunded':
-        case 'voided':
-          break;
-        default:
-          return { trigger: 'new_order', record };
-      }
-    }
-    if (
-      status === 'under_analysis'
-      && Date.now() - new Date(order.created_at).getTime() <= 1000 * 60 * 3
-    ) {
-      // Skipping "under analysis" just after the order creation
-      return null;
-    }
-  }
-  return { trigger: status, record };
+  if (subresource !== 'payments_history') return { trigger: status, record };
+  const trigger = getPaymentTrigger(order, status, !lastNotification);
+  return trigger ? { trigger, record } : null;
 };
 
 const sendOrderEmail = async (
