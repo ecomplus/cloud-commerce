@@ -41,25 +41,41 @@ type CartMailOptions = ReturnType<typeof getAddresses> & {
   domain?: string,
 };
 
+// Carts to email per run, keeps the cron under the function timeout
+const MAX_CARTS = 200;
+const LIST_PAGE_LIMIT = 200;
+const LIST_MAX_PAGES = 10;
+
 const listAbandonedCarts = async (daysDelay: number) => {
   const maxDate = new Date();
   maxDate.setDate(maxDate.getDate() - daysDelay);
   // Too old carts are not recoverable, also prevents emailing all the backlog at once
   const minDate = new Date(maxDate);
   minDate.setDate(minDate.getDate() - 7);
-  const { data: { result } } = await api.get('carts', {
-    params: {
-      'completed': false,
-      'available': true,
-      'flags!': EMAIL_SENT_FLAG,
-      'updated_at<': maxDate.toISOString(),
-      'updated_at>': minDate.toISOString(),
-    },
-    fields: ['_id'] as const,
-    sort: ['-updated_at'],
-    limit: 200,
-  });
-  return result.map(({ _id }) => _id);
+  const cartIds: Carts['_id'][] = [];
+  for (let page = 0; page < LIST_MAX_PAGES && cartIds.length < MAX_CARTS; page++) {
+    // eslint-disable-next-line no-await-in-loop
+    const { data: { result } } = await api.get('carts', {
+      params: {
+        'completed': false,
+        'available': true,
+        'flags!': EMAIL_SENT_FLAG,
+        'updated_at<': maxDate.toISOString(),
+        'updated_at>': minDate.toISOString(),
+      },
+      fields: ['_id', 'customers'] as const,
+      sort: ['-updated_at'],
+      limit: LIST_PAGE_LIMIT,
+      offset: page * LIST_PAGE_LIMIT,
+    });
+    /* Carts with no customer are never emailed neither flagged, so they're
+    listed again every day and must not take the place of the next carts */
+    result.forEach(({ _id, customers }) => {
+      if (customers?.length) cartIds.push(_id);
+    });
+    if (result.length < LIST_PAGE_LIMIT) break;
+  }
+  return cartIds.slice(0, MAX_CARTS);
 };
 
 const sendCartEmails = async (
@@ -119,8 +135,8 @@ const handleCartError = (err: any, cartId: Carts['_id']) => {
     status: err.statusCode,
     response: err.response,
   });
-  // e.g. invalid credentials or template
-  return err.isTemplateError || err.statusCode === 401;
+  // e.g. invalid credentials, template or sender, blocked account or rate limit
+  return err.isTemplateError || [401, 403, 429].includes(err.statusCode as number);
 };
 
 export const sendAbandonedCarts = async (
@@ -128,7 +144,8 @@ export const sendAbandonedCarts = async (
   sentCarts: CollectionReference = getFirestore().collection('mailjetSentCarts'),
 ) => {
   const appData = await getAppData('mailjet') as MailjetAppData;
-  const daysDelay = Number(appData.is_abandoned_after_days);
+  // Same default delay as the `emails` app, set 0 to disable
+  const daysDelay = Number(appData.is_abandoned_after_days ?? 1);
   const templateId = findTemplateId(appData, 'abandoned_cart');
   const auth = getAppAuth(appData) || getEnvAuth();
   if (!(daysDelay > 0) || !templateId || !auth || !appData.mailjet_from?.email) {

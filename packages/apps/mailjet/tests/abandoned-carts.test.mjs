@@ -21,6 +21,9 @@ describe('Abandoned cart emails', () => {
 
   beforeEach(() => {
     ({ calls, mocks } = mockRequests());
+    delete process.env.MAILJET_KEY;
+    delete process.env.MAILJET_SECRET;
+    delete process.env.MAILJET_TEMPLATE_ID;
     sentDocs = {};
     data = { ...appData };
     cart = {
@@ -36,7 +39,9 @@ describe('Abandoned cart emails', () => {
       if (key.startsWith('GET applications')) {
         return { data: { result: [{ hidden_data: data }] } };
       }
-      if (key.startsWith('GET carts?')) return { data: { result: [{ _id: CART_ID }] } };
+      if (key.startsWith('GET carts?')) {
+        return { data: { result: [{ _id: CART_ID, customers: cart.customers }] } };
+      }
       if (key === `GET carts/${CART_ID}`) return { data: cart };
       return undefined;
     };
@@ -107,6 +112,77 @@ describe('Abandoned cart emails', () => {
     }
     assert.strictEqual(calls.mailjet.length, 0);
     assert.ok(!calls.api.some(({ key }) => key.startsWith('GET carts')));
+  });
+
+  test('uses 1 day delay when not set', async () => {
+    delete data.is_abandoned_after_days;
+    await sendAbandonedCarts(sentCarts);
+    const { key } = calls.api.find((call) => call.key.startsWith('GET carts?'));
+    const params = new URLSearchParams(key.split('?')[1]);
+    const days = (Date.now() - new Date(params.get('updated_at<'))) / (1000 * 60 * 60 * 24);
+    assert.ok(Math.abs(days - 1) < 0.1, key);
+    assert.strictEqual(calls.mailjet.length, 1);
+  });
+
+  test('anonymous carts do not take the place of next carts', async () => {
+    const anonymousCarts = Array.from({ length: 200 }, (_, i) => ({
+      _id: `${i}`.padStart(24, 'a'),
+      customers: i % 2 ? [] : undefined,
+    }));
+    mocks.api = (key) => {
+      if (key.startsWith('GET applications')) {
+        return { data: { result: [{ hidden_data: data }] } };
+      }
+      if (key.startsWith('GET carts?')) {
+        const result = key.includes('offset=200')
+          ? [{ _id: CART_ID, customers: [CUSTOMER_ID] }]
+          : anonymousCarts;
+        return { data: { result } };
+      }
+      if (key === `GET carts/${CART_ID}`) return { data: cart };
+      return undefined;
+    };
+    await sendAbandonedCarts(sentCarts);
+    const listCalls = calls.api.filter(({ key }) => key.startsWith('GET carts?'));
+    assert.strictEqual(listCalls.length, 2);
+    assert.ok(decodeURIComponent(listCalls[0].key).includes('fields=_id,customers'));
+    const cartCalls = calls.api.filter(({ key }) => key.startsWith('GET carts/'));
+    assert.deepStrictEqual(cartCalls.map(({ key }) => key), [`GET carts/${CART_ID}`]);
+    assert.strictEqual(calls.mailjet.length, 1);
+  });
+
+  test('stops sending only on errors expected for all carts', async () => {
+    const CART_ID_2 = 'c2b2c3d4e5f6a7b8c9d0e1f2';
+    mocks.api = (key) => {
+      if (key.startsWith('GET applications')) {
+        return { data: { result: [{ hidden_data: data }] } };
+      }
+      if (key.startsWith('GET carts?')) {
+        return {
+          data: {
+            result: [
+              { _id: CART_ID, customers: [CUSTOMER_ID] },
+              { _id: CART_ID_2, customers: [CUSTOMER_ID] },
+            ],
+          },
+        };
+      }
+      if (key === `GET carts/${CART_ID}`) return { data: cart };
+      if (key === `GET carts/${CART_ID_2}`) return { data: { ...cart, _id: CART_ID_2 } };
+      return undefined;
+    };
+    mocks.mailjet = () => ({ status: 403, data: { ErrorMessage: 'Forbidden' } });
+    await sendAbandonedCarts(sentCarts);
+    assert.strictEqual(calls.mailjet.length, 1);
+    calls.mailjet = [];
+    mocks.mailjet = () => ({ status: 429, data: { ErrorMessage: 'Too Many Requests' } });
+    await sendAbandonedCarts(sentCarts);
+    assert.strictEqual(calls.mailjet.length, 1);
+    calls.mailjet = [];
+    // Invalid recipient, next carts must be sent
+    mocks.mailjet = () => ({ status: 400, data: { ErrorMessage: 'Bad Request' } });
+    await sendAbandonedCarts(sentCarts);
+    assert.strictEqual(calls.mailjet.length, 2);
   });
 
   test('does not flag the cart when email fails', async () => {
