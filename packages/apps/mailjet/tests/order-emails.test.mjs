@@ -137,16 +137,36 @@ describe('Order emails', () => {
     assert.strictEqual(calls.mailjet[0].message.Subject, 'Order confirmed #1001');
   });
 
-  test('sends default template with env account for triggers with no merchant template', async () => {
+  test('sends default template with env account when merchant has no Mailjet keys', async () => {
+    process.env.MAILJET_KEY = 'env-key';
+    process.env.MAILJET_SECRET = 'env-secret';
+    const data = { ...appData, mailjet_key: undefined, mailjet_secret: undefined };
+    const order = mockOrder({ fulfillments: [mockRecord(1, 'delivered', 1)] });
+    await handleApiEvent(mockEvent(order, ['fulfillments'], data));
+    assert.strictEqual(calls.mailjet[0].user, 'env-key');
+    assert.strictEqual(calls.mailjet[0].message.TemplateID, 3364381);
+    process.env.MAILJET_TEMPLATE_ID = '999';
+    await handleApiEvent(mockEvent(order, ['fulfillments'], data));
+    assert.strictEqual(calls.mailjet[1].message.TemplateID, 999);
+    // Merchant template is still used with env account
+    const paidOrder = payments(mockRecord(1, 'pending', 1, true), mockRecord(2, 'paid', 2));
+    await handleApiEvent(mockEvent(paidOrder, ['payments_history'], data));
+    assert.strictEqual(calls.mailjet[2].user, 'env-key');
+    assert.strictEqual(calls.mailjet[2].message.TemplateID, 222);
+  });
+
+  test('keeps merchant account and sender for triggers with no template', async () => {
+    // Merchant sender is not validated on env account
     process.env.MAILJET_KEY = 'env-key';
     process.env.MAILJET_SECRET = 'env-secret';
     const order = mockOrder({ fulfillments: [mockRecord(1, 'delivered', 1)] });
     await handleApiEvent(mockEvent(order, ['fulfillments']));
-    assert.strictEqual(calls.mailjet[0].user, 'env-key');
-    assert.strictEqual(calls.mailjet[0].message.TemplateID, 3364381);
-    process.env.MAILJET_TEMPLATE_ID = '999';
-    await handleApiEvent(mockEvent(order, ['fulfillments']));
-    assert.strictEqual(calls.mailjet[1].message.TemplateID, 999);
+    assert.strictEqual(calls.mailjet.length, 1);
+    const { user, message } = calls.mailjet[0];
+    assert.strictEqual(user, 'app-key');
+    assert.strictEqual(message.From.Email, 'loja@example.com');
+    assert.strictEqual(message.TemplateID, undefined);
+    assert.ok(message.HTMLPart);
   });
 
   test('merchant account and template have priority over env', async () => {

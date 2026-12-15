@@ -86,4 +86,36 @@ describe('Template variables', () => {
     assert.strictEqual(variables.items[0].picture.big.url, '');
     assert.strictEqual(variables.permalink, '');
   });
+
+  test('fills null fields as missing ones', () => {
+    const variables = fillOrder(mockOrder({
+      notes: null,
+      shipping_lines: [{ to: { street: 'Rua A' }, delivery_time: null }],
+    }));
+    assert.strictEqual(variables.notes, '');
+    assert.strictEqual(variables.shipping_lines[0].to.street, 'Rua A');
+    assert.strictEqual(variables.shipping_lines[0].delivery_time.days, '');
+  });
+
+  test('does not send internal store data', () => {
+    const order = mockOrder({
+      staff_notes: 'Suspeita de fraude',
+      private_metafields: [{ field: 'antifraud', value: 'high' }],
+      hidden_metafields: [{ field: 'erp_id', value: '123' }],
+      client_ip: '200.100.10.1',
+      browser_ip: '200.100.10.1',
+      client_user_agent: 'Mozilla/5.0',
+    });
+    const original = structuredClone(order);
+    const variables = fillOrder(order);
+    assert.strictEqual(variables.staff_notes, '');
+    assert.strictEqual(variables.private_metafields[0].field, '');
+    assert.strictEqual(variables.private_metafields[0].value, '');
+    assert.strictEqual(variables.hidden_metafields[0].field, '');
+    assert.strictEqual(variables.client_ip, '');
+    assert.strictEqual(variables.browser_ip, '');
+    assert.strictEqual(variables.client_user_agent, '');
+    assert.ok(!JSON.stringify(variables).includes('200.100.10.1'));
+    assert.deepStrictEqual(order, original);
+  });
 });

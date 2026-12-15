@@ -14,7 +14,8 @@ const isObject = (value: any) => typeof value === 'object' && value !== null;
 order/cart model must be always sent, empty when undefined. Empty lists of objects
 are sent with one blank object, keeping the same variables as sent by the V1 app. */
 const fill = (value: any, blank: any): any => {
-  if (value === null) return value;
+  // Null is a missing variable for Mailjet too, nested fields must be filled
+  if (value === null) return fill(undefined, blank);
   if (Array.isArray(blank)) {
     if (Array.isArray(value) && value.length) {
       return blank.length ? value.map((item) => fill(item, blank[0])) : value;
@@ -34,6 +35,23 @@ const fill = (value: any, blank: any): any => {
 const orderVariables = readAsset('order-variables.json');
 const cartVariables = readAsset('cart-variables.json');
 
-export const fillOrder = (order: Record<string, any>) => fill(order, orderVariables);
+/* Internal store and buyer device data, not needed on emails and must not be stored by
+Mailjet, sent blank to keep templates with these variables rendering */
+const PRIVATE_ORDER_FIELDS = [
+  'staff_notes',
+  'hidden_metafields',
+  'private_metafields',
+  'client_ip',
+  'browser_ip',
+  'client_user_agent',
+];
+
+export const fillOrder = (order: Record<string, any>) => {
+  const publicOrder = { ...order };
+  PRIVATE_ORDER_FIELDS.forEach((field) => {
+    delete publicOrder[field];
+  });
+  return fill(publicOrder, orderVariables);
+};
 
 export const fillCart = (cart: Record<string, any>) => fill(cart, cartVariables);

@@ -45,20 +45,21 @@ export const getAuthAndTemplate = (
   appData: MailjetAppData,
   trigger: MailTrigger,
 ): { auth: MailjetAuth, templateId?: number } | null => {
-  const appAuth = getAppAuth(appData);
-  const envAuth = getEnvAuth();
-  const auth = appAuth || envAuth;
-  if (!auth) return null;
   const templateId = findTemplateId(appData, trigger);
-  if (templateId) return { auth, templateId };
-  if (envAuth) {
-    // Default template is not on merchant account
-    return {
-      auth: envAuth,
-      templateId: Number(process.env.MAILJET_TEMPLATE_ID) || DEFAULT_TEMPLATE_ID,
-    };
+  const appAuth = getAppAuth(appData);
+  if (appAuth) {
+    /* Merchant sender is validated on the merchant account only, so it's never
+    switched to the env account (with default template) for triggers with no template */
+    return { auth: appAuth, templateId };
   }
-  return { auth };
+  const envAuth = getEnvAuth();
+  if (!envAuth) return null;
+  return {
+    auth: envAuth,
+    templateId: templateId
+      || Number(process.env.MAILJET_TEMPLATE_ID)
+      || DEFAULT_TEMPLATE_ID,
+  };
 };
 
 export const getAddresses = (appData: MailjetAppData, store: StoreInfo) => {
