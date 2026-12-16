@@ -10,6 +10,7 @@ describe('Abandoned cart emails', () => {
   let mocks;
   let cart;
   let data;
+  let appState;
   let sentDocs;
   const sentCarts = {
     doc: (id) => ({
@@ -18,14 +19,22 @@ describe('Abandoned cart emails', () => {
     }),
   };
   const patchedCart = () => calls.api.find(({ key }) => key === `PATCH carts/${CART_ID}`);
+  // App listed with settings, filtered by state as the Store API does
+  const listApps = (key) => {
+    const state = new URLSearchParams(key.split('?')[1]).get('state');
+    const apps = [{ state: appState, hidden_data: data }];
+    return { data: { result: apps.filter((app) => !state || app.state === state) } };
+  };
 
   beforeEach(() => {
     ({ calls, mocks } = mockRequests());
     delete process.env.MAILJET_KEY;
     delete process.env.MAILJET_SECRET;
     delete process.env.MAILJET_TEMPLATE_ID;
+    delete process.env.MAILJET_SENDER;
     sentDocs = {};
     data = { ...appData };
+    appState = 'active';
     cart = {
       _id: CART_ID,
       available: true,
@@ -36,9 +45,7 @@ describe('Abandoned cart emails', () => {
       subtotal: 10,
     };
     mocks.api = (key) => {
-      if (key.startsWith('GET applications')) {
-        return { data: { result: [{ hidden_data: data }] } };
-      }
+      if (key.startsWith('GET applications')) return listApps(key);
       if (key.startsWith('GET carts?')) {
         return { data: { result: [{ _id: CART_ID, customers: cart.customers }] } };
       }
@@ -114,14 +121,29 @@ describe('Abandoned cart emails', () => {
     assert.ok(!calls.api.some(({ key }) => key.startsWith('GET carts')));
   });
 
-  test('uses 1 day delay when not set', async () => {
+  test('does nothing without delay set, opt-in as on V1 app', async () => {
     delete data.is_abandoned_after_days;
     await sendAbandonedCarts(sentCarts);
-    const { key } = calls.api.find((call) => call.key.startsWith('GET carts?'));
-    const params = new URLSearchParams(key.split('?')[1]);
-    const days = (Date.now() - new Date(params.get('updated_at<'))) / (1000 * 60 * 60 * 24);
-    assert.ok(Math.abs(days - 1) < 0.1, key);
-    assert.strictEqual(calls.mailjet.length, 1);
+    assert.strictEqual(calls.mailjet.length, 0);
+    assert.ok(!calls.api.some(({ key }) => key.startsWith('GET carts')));
+  });
+
+  test('does nothing while the app is not active', async () => {
+    appState = 'inactive';
+    await sendAbandonedCarts(sentCarts);
+    assert.strictEqual(calls.mailjet.length, 0);
+    assert.ok(!calls.api.some(({ key }) => key.startsWith('GET carts')));
+  });
+
+  test('sends from env account sender, with merchant email as reply-to', async () => {
+    process.env.MAILJET_KEY = 'env-key';
+    process.env.MAILJET_SECRET = 'env-secret';
+    data = { ...appData, mailjet_key: undefined, mailjet_secret: undefined };
+    await sendAbandonedCarts(sentCarts);
+    const { user, message } = calls.mailjet[0];
+    assert.strictEqual(user, 'env-key');
+    assert.deepStrictEqual(message.From, { Name: 'Minha Loja', Email: 'noreply@e-com.club' });
+    assert.strictEqual(message.ReplyTo.Email, 'loja@example.com');
   });
 
   test('anonymous carts do not take the place of next carts', async () => {
@@ -130,9 +152,7 @@ describe('Abandoned cart emails', () => {
       customers: i % 2 ? [] : undefined,
     }));
     mocks.api = (key) => {
-      if (key.startsWith('GET applications')) {
-        return { data: { result: [{ hidden_data: data }] } };
-      }
+      if (key.startsWith('GET applications')) return listApps(key);
       if (key.startsWith('GET carts?')) {
         const result = key.includes('offset=200')
           ? [{ _id: CART_ID, customers: [CUSTOMER_ID] }]
@@ -154,9 +174,7 @@ describe('Abandoned cart emails', () => {
   test('stops sending only on errors expected for all carts', async () => {
     const CART_ID_2 = 'c2b2c3d4e5f6a7b8c9d0e1f2';
     mocks.api = (key) => {
-      if (key.startsWith('GET applications')) {
-        return { data: { result: [{ hidden_data: data }] } };
-      }
+      if (key.startsWith('GET applications')) return listApps(key);
       if (key.startsWith('GET carts?')) {
         return {
           data: {

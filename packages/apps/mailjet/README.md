@@ -12,7 +12,7 @@ Emails are sent on order payment and fulfillment status changes, with the first 
 
 Emails are sent with the merchant Mailjet account when its keys are set on app settings, from `mailjet_from.email`, which must be validated on that account. Otherwise they're sent with the env account from `MAILJET_SENDER` (default `noreply@e-com.club`), with `mailjet_from.email` as reply-to.
 
-Abandoned cart emails (daily) are sent only with a merchant template for _Carrinho Abandonado_, after `is_abandoned_after_days` (default `1`, `0` disables).
+Abandoned cart emails (daily) are sent only with a merchant template for _Carrinho Abandonado_ and `is_abandoned_after_days` set (no default, as on V1 app), and stop while the app is not active.
 
 All fields from order/cart are sent as variables (`{{ var:number }}`), empty when undefined or null. Internal order data (`staff_notes`, `hidden_metafields`, `private_metafields`, client IP and user agent) is always sent empty. [Template examples](https://github.com/ecomplus/app-mailjet/tree/master/docs).
 

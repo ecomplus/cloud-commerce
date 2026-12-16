@@ -4,8 +4,7 @@ import type { CollectionReference } from 'firebase-admin/firestore';
 import type { MailjetAppData } from './util/get-mail-config';
 import type { MailjetAuth } from './util/mailjet-api';
 import api from '@cloudcommerce/api';
-import { logger } from '@cloudcommerce/firebase/lib/config';
-import getAppData from '@cloudcommerce/firebase/lib/helpers/get-app-data';
+import config, { logger } from '@cloudcommerce/firebase/lib/config';
 import { getStore } from '@cloudcommerce/app-emails/lib/util/emails-utils.js';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
@@ -139,22 +138,33 @@ const handleCartError = (err: any, cartId: Carts['_id']) => {
   return err.isTemplateError || [401, 403, 429].includes(err.statusCode as number);
 };
 
+/** App settings only while the app is active, a paused app must not email customers */
+const getActiveAppData = async () => {
+  const { data: { result: [app] } } = await api.get('applications', {
+    params: { app_id: config.get().apps.mailjet.appId, state: 'active' },
+    fields: ['data', 'hidden_data'] as const,
+    limit: 1,
+  });
+  return { ...app?.data, ...app?.hidden_data } as MailjetAppData;
+};
+
 export const sendAbandonedCarts = async (
   // Storefront may overwrite cart flags, documents ensure only one email per cart
   sentCarts: CollectionReference = getFirestore().collection('mailjetSentCarts'),
 ) => {
-  const appData = await getAppData('mailjet') as MailjetAppData;
-  // Same default delay as the `emails` app, set 0 to disable
-  const daysDelay = Number(appData.is_abandoned_after_days ?? 1);
+  const appData = await getActiveAppData();
+  // No default delay, abandoned cart emails are opt-in as on V1 app
+  const daysDelay = Number(appData.is_abandoned_after_days);
   const templateId = findTemplateId(appData, 'abandoned_cart');
-  const auth = getAppAuth(appData) || getEnvAuth();
+  const appAuth = getAppAuth(appData);
+  const auth = appAuth || getEnvAuth();
   if (!(daysDelay > 0) || !templateId || !auth || !appData.mailjet_from?.email) {
     logger.info('Abandoned cart emails not configured');
     return;
   }
   const store = getStore();
   const mailOptions: CartMailOptions = {
-    ...getAddresses(appData, store),
+    ...getAddresses(appData, store, !appAuth),
     auth,
     templateId,
     domain: store.domain,
