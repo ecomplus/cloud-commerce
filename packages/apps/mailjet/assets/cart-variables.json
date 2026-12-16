@@ -1,0 +1,107 @@
+{
+  "_id": "",
+  "affiliate_code": "",
+  "available": "",
+  "completed": "",
+  "created_at": "",
+  "customers": [],
+  "flags": [],
+  "items": [
+    {
+      "_id": "",
+      "base_price": "",
+      "currency_id": "",
+      "currency_symbol": "",
+      "customizations": [
+        {
+          "add_to_price": {
+            "addition": "",
+            "type": ""
+          },
+          "attachment": "",
+          "label": "",
+          "option": {
+            "_id": "",
+            "text": ""
+          }
+        }
+      ],
+      "final_price": "",
+      "flags": [],
+      "kit_product": {
+        "_id": "",
+        "composition": [
+          {
+            "_id": "",
+            "quantity": "",
+            "variation_id": ""
+          }
+        ],
+        "name": "",
+        "pack_quantity": "",
+        "price": ""
+      },
+      "max_quantity": "",
+      "min_quantity": "",
+      "name": "",
+      "picture": {
+        "big": {
+          "alt": "",
+          "size": "",
+          "url": ""
+        },
+        "normal": {
+          "alt": "",
+          "size": "",
+          "url": ""
+        },
+        "small": {
+          "alt": "",
+          "size": "",
+          "url": ""
+        },
+        "zoom": {
+          "alt": "",
+          "size": "",
+          "url": ""
+        }
+      },
+      "price": "",
+      "product_id": "",
+      "production_time": {
+        "cumulative": "",
+        "days": "",
+        "max_time": "",
+        "working_days": ""
+      },
+      "quantity": "",
+      "sku": "",
+      "slug": "",
+      "variation_id": ""
+    }
+  ],
+  "metafields": [
+    {
+      "field": "",
+      "namespace": ""
+    }
+  ],
+  "notes": "",
+  "orders": [],
+  "other_customers": "",
+  "permalink": "",
+  "referring_site": "",
+  "staff_signature": "",
+  "status": "",
+  "store_id": "",
+  "subtotal": "",
+  "updated_at": "",
+  "upserted_at": "",
+  "utm": {
+    "campaign": "",
+    "content": "",
+    "medium": "",
+    "source": "",
+    "term": ""
+  }
+}

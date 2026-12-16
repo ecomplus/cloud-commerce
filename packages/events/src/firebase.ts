@@ -48,6 +48,8 @@ export * from '@cloudcommerce/app-datafrete/webhook';
 
 export * from '@cloudcommerce/app-melhor-envio/events';
 
+export * from '@cloudcommerce/app-mailjet/events';
+
 export * from '@cloudcommerce/app-webhooks';
 
 export * from '@cloudcommerce/app-affiliate-program';

@@ -1,0 +1,44 @@
+{
+  "name": "@cloudcommerce/app-mailjet",
+  "type": "module",
+  "version": "2.65.3",
+  "description": "e-com.plus Cloud Commerce app to integrate Mailjet for transactional emails",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./events": "./lib/mailjet-events.js"
+  },
+  "files": [
+    "/lib",
+    "/assets",
+    "/types",
+    "/*.{js,mjs,ts}"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ecomplus/cloud-commerce.git",
+    "directory": "packages/apps/mailjet"
+  },
+  "author": "E-Com Club Softwares para E-commerce <ti@e-com.club>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/ecomplus/cloud-commerce/issues"
+  },
+  "homepage": "https://github.com/ecomplus/cloud-commerce/tree/main/packages/apps/mailjet#readme",
+  "scripts": {
+    "build": "bash ../../../scripts/build-lib.sh",
+    "test": "bash scripts/tests.sh"
+  },
+  "dependencies": {
+    "@cloudcommerce/api": "workspace:*",
+    "@cloudcommerce/app-emails": "workspace:*",
+    "@cloudcommerce/firebase": "workspace:*",
+    "axios": "^1.21.1",
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "@cloudcommerce/types": "workspace:*",
+    "@firebase/app-types": "^0.9.6"
+  }
+}

@@ -1,0 +1,557 @@
+{
+  "staff_signature": "",
+  "checkout_link": "",
+  "checkout_mobile_link": "",
+  "status_link": "",
+  "status_mobile_link": "",
+  "utm": {
+    "source": "",
+    "medium": "",
+    "campaign": "",
+    "term": "",
+    "content": ""
+  },
+  "referring_site": "",
+  "affiliate_code": "",
+  "source_name": "",
+  "browser_ip": "",
+  "channel_id": "",
+  "channel_type": "",
+  "domain": "",
+  "number": "",
+  "code": "",
+  "status": "",
+  "opened_at": "",
+  "closed_at": "",
+  "cancelled_at": "",
+  "cancel_reason": "",
+  "seller_status": "",
+  "financial_status": {
+    "updated_at": "",
+    "current": "",
+    "notified_admins": [],
+    "flags": []
+  },
+  "fulfillment_status": {
+    "updated_at": "",
+    "current": "",
+    "notified_admins": [],
+    "flags": []
+  },
+  "currency_id": "",
+  "currency_symbol": "",
+  "amount": {
+    "total": "",
+    "subtotal": "",
+    "freight": "",
+    "discount": "",
+    "tax": "",
+    "extra": "",
+    "balance": ""
+  },
+  "payment_method_label": "",
+  "shipping_method_label": "",
+  "buyers": [
+    {
+      "_id": "",
+      "locale": "",
+      "main_email": "",
+      "emails": [
+        {
+          "address": "",
+          "type": "",
+          "verified": ""
+        }
+      ],
+      "display_name": "",
+      "name": {
+        "family_name": "",
+        "given_name": "",
+        "middle_name": ""
+      },
+      "gender": "",
+      "photos": [],
+      "phones": [
+        {
+          "country_code": "",
+          "number": "",
+          "type": ""
+        }
+      ],
+      "registry_type": "",
+      "doc_country": "",
+      "doc_number": "",
+      "inscription_type": "",
+      "inscription_number": "",
+      "corporate_name": "",
+      "group": "",
+      "pronoun": ""
+    }
+  ],
+  "gift_to": [
+    {
+      "_id": "",
+      "locale": "",
+      "main_email": "",
+      "emails": [
+        {
+          "address": "",
+          "type": "",
+          "verified": ""
+        }
+      ],
+      "display_name": "",
+      "name": {
+        "family_name": "",
+        "given_name": "",
+        "middle_name": ""
+      },
+      "gender": "",
+      "photos": [],
+      "phones": [
+        {
+          "country_code": "",
+          "number": "",
+          "type": ""
+        }
+      ],
+      "gifts_list_info": {
+        "title": "",
+        "description": "",
+        "permalink": "",
+        "event_date": "",
+        "valid_thru": "",
+        "authors": [],
+        "notification_email": "",
+        "contact": ""
+      }
+    }
+  ],
+  "budget_only": "",
+  "shipping_lines": [
+    {
+      "_id": "",
+      "from": {
+        "zip": "",
+        "street": "",
+        "number": "",
+        "complement": "",
+        "borough": "",
+        "near_to": "",
+        "line_address": "",
+        "city": "",
+        "country": "",
+        "country_code": "",
+        "province": "",
+        "province_code": "",
+        "name": "",
+        "last_name": "",
+        "phone": {
+          "country_code": "",
+          "number": ""
+        }
+      },
+      "to": {
+        "zip": "",
+        "street": "",
+        "number": "",
+        "complement": "",
+        "borough": "",
+        "near_to": "",
+        "line_address": "",
+        "city": "",
+        "country": "",
+        "country_code": "",
+        "province": "",
+        "province_code": "",
+        "name": "",
+        "last_name": "",
+        "phone": {
+          "country_code": "",
+          "number": ""
+        }
+      },
+      "package": {
+        "dimensions": {
+          "width": {
+            "value": "",
+            "unit": ""
+          },
+          "height": {
+            "value": "",
+            "unit": ""
+          },
+          "length": {
+            "value": "",
+            "unit": ""
+          }
+        },
+        "weight": {
+          "value": "",
+          "unit": ""
+        }
+      },
+      "app": {
+        "_id": "",
+        "label": "",
+        "carrier": "",
+        "carrier_doc_number": "",
+        "service_name": "",
+        "service_code": "",
+        "contract": "",
+        "icon": "",
+        "tracking_url": ""
+      },
+      "pick_up": "",
+      "price": "",
+      "declared_value": "",
+      "declared_value_price": "",
+      "own_hand": "",
+      "own_hand_price": "",
+      "receipt": "",
+      "receipt_price": "",
+      "other_additionals": [
+        {
+          "tag": "",
+          "label": "",
+          "price": ""
+        }
+      ],
+      "taxes": [
+        {
+          "tag": "",
+          "label": "",
+          "price": "",
+          "rate": ""
+        }
+      ],
+      "discount": "",
+      "total_price": "",
+      "posting_deadline": {
+        "days": "",
+        "working_days": "",
+        "after_approval": ""
+      },
+      "delivery_time": {
+        "days": "",
+        "working_days": ""
+      },
+      "scheduled_delivery": {
+        "start": "",
+        "end": ""
+      },
+      "delivery_instructions": "",
+      "tracking_codes": [
+        {
+          "tag": "",
+          "code": "",
+          "link": ""
+        }
+      ],
+      "invoices": [
+        {
+          "issuer": {
+            "doc_number": "",
+            "inscription_type": "",
+            "inscription_number": "",
+            "corporate_name": ""
+          },
+          "number": "",
+          "serial_number": "",
+          "issued_at": "",
+          "link": "",
+          "access_key": "",
+          "link_danfe": ""
+        }
+      ],
+      "status": {
+        "updated_at": "",
+        "current": ""
+      },
+      "warehouse_code": "",
+      "items": [],
+      "flags": [],
+      "custom_fields": [
+        {
+          "field": "",
+          "value": ""
+        }
+      ],
+      "notes": ""
+    }
+  ],
+  "transactions": [
+    {
+      "_id": "",
+      "created_at": "",
+      "type": "",
+      "payment_method": {
+        "code": "",
+        "name": ""
+      },
+      "payment_link": "",
+      "payment_instructions": "",
+      "payer": {
+        "fullname": "",
+        "birth_date": {
+          "day": "",
+          "month": "",
+          "year": ""
+        },
+        "phone": {
+          "country_code": "",
+          "number": "",
+          "type": ""
+        },
+        "registry_type": "",
+        "doc_country": "",
+        "doc_number": ""
+      },
+      "billing_address": {
+        "zip": "",
+        "street": "",
+        "number": "",
+        "complement": "",
+        "borough": "",
+        "near_to": "",
+        "line_address": "",
+        "city": "",
+        "country": "",
+        "country_code": "",
+        "province": "",
+        "province_code": "",
+        "name": "",
+        "last_name": "",
+        "phone": {
+          "country_code": "",
+          "number": ""
+        }
+      },
+      "app": {
+        "_id": "",
+        "label": "",
+        "icon": "",
+        "intermediator": {
+          "name": "",
+          "link": "",
+          "code": ""
+        },
+        "payment_url": ""
+      },
+      "intermediator": {
+        "transaction_id": "",
+        "transaction_code": "",
+        "transaction_reference": "",
+        "payment_method": {
+          "code": "",
+          "name": ""
+        },
+        "buyer_id": ""
+      },
+      "credit_card": {
+        "holder_name": "",
+        "avs_result_code": "",
+        "cvv_result_code": "",
+        "bin": "",
+        "company": "",
+        "last_digits": "",
+        "token": "",
+        "error_code": ""
+      },
+      "banking_billet": {
+        "code": "",
+        "valid_thru": "",
+        "text_lines": [],
+        "link": ""
+      },
+      "loyalty_points": {
+        "name": "",
+        "program_id": "",
+        "points_value": "",
+        "ratio": ""
+      },
+      "currency_id": "",
+      "currency_symbol": "",
+      "discount": "",
+      "amount": "",
+      "installments": {
+        "number": "",
+        "value": "",
+        "tax": "",
+        "total": ""
+      },
+      "creditor_fees": {
+        "installment": "",
+        "operational": "",
+        "intermediation": "",
+        "other": ""
+      },
+      "status": {
+        "updated_at": "",
+        "current": ""
+      },
+      "items": [],
+      "flags": [],
+      "custom_fields": [
+        {
+          "field": "",
+          "value": ""
+        }
+      ],
+      "notes": "",
+      "account_deposit": {
+        "text_lines": [],
+        "valid_thru": ""
+      }
+    }
+  ],
+  "payments_history": [
+    {
+      "_id": "",
+      "transaction_id": "",
+      "date_time": "",
+      "status": "",
+      "notification_code": "",
+      "customer_notified": "",
+      "flags": []
+    }
+  ],
+  "fulfillments": [
+    {
+      "_id": "",
+      "shipping_line_id": "",
+      "date_time": "",
+      "status": "",
+      "notification_code": "",
+      "customer_notified": "",
+      "flags": []
+    }
+  ],
+  "items": [
+    {
+      "_id": "",
+      "product_id": "",
+      "variation_id": "",
+      "sku": "",
+      "name": "",
+      "picture": {
+        "small": {
+          "url": "",
+          "size": "",
+          "alt": ""
+        },
+        "normal": {
+          "url": "",
+          "size": "",
+          "alt": ""
+        },
+        "big": {
+          "url": "",
+          "size": "",
+          "alt": ""
+        },
+        "zoom": {
+          "url": "",
+          "size": "",
+          "alt": ""
+        },
+        "custom": {
+          "url": "",
+          "size": "",
+          "alt": ""
+        }
+      },
+      "customizations": [
+        {
+          "_id": "",
+          "label": "",
+          "option": {
+            "option_id": "",
+            "text": "",
+            "colors": [],
+            "_id": ""
+          },
+          "attachment": "",
+          "add_to_price": {
+            "type": "",
+            "addition": ""
+          }
+        }
+      ],
+      "kit_product": {
+        "_id": "",
+        "name": "",
+        "pack_quantity": "",
+        "price": "",
+        "composition": [
+          {
+            "_id": "",
+            "variation_id": "",
+            "quantity": ""
+          }
+        ]
+      },
+      "gift_wrap": {
+        "tag": "",
+        "label": "",
+        "add_to_price": ""
+      },
+      "quantity": "",
+      "stock_status": "",
+      "price": "",
+      "final_price": "",
+      "flags": [],
+      "base_price": "",
+      "slug": ""
+    }
+  ],
+  "extra_discount": {
+    "discount_coupon": "",
+    "value": "",
+    "app": {
+      "_id": "",
+      "label": "",
+      "description": ""
+    },
+    "flags": []
+  },
+  "subscription_order": {
+    "_id": "",
+    "number": ""
+  },
+  "metafields": [
+    {
+      "_id": "",
+      "namespace": "",
+      "field": "",
+      "value": ""
+    }
+  ],
+  "hidden_metafields": [
+    {
+      "_id": "",
+      "namespace": "",
+      "field": "",
+      "value": ""
+    }
+  ],
+  "private_metafields": [
+    {
+      "_id": "",
+      "namespace": "",
+      "field": "",
+      "value": ""
+    }
+  ],
+  "flags": [],
+  "notes": "",
+  "staff_notes": "",
+  "_id": "",
+  "client_ip": "",
+  "client_user_agent": "",
+  "created_at": "",
+  "origin_url": "",
+  "store_id": "",
+  "updated_at": "",
+  "upserted_at": ""
+}
