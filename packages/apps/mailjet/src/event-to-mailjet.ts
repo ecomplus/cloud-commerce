@@ -77,10 +77,10 @@ const sendOrderEmail = async (
     logger.warn('Missing Mailjet API key/secret');
     return false;
   }
-  const { auth, templateId } = mailConfig;
+  const { auth, templateId, isEnvAccount } = mailConfig;
   const store = getStore();
   const lang = appData.lang === 'Inglês' ? 'en_us' : (store.lang || 'pt_br');
-  const { from, merchant } = getAddresses(appData, store);
+  const { from, merchant } = getAddresses(appData, store, isEnvAccount);
   const message = {
     From: from,
     To: [{

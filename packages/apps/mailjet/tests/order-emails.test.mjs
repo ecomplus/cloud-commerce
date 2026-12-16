@@ -79,6 +79,7 @@ describe('Order emails', () => {
     delete process.env.MAILJET_KEY;
     delete process.env.MAILJET_SECRET;
     delete process.env.MAILJET_TEMPLATE_ID;
+    delete process.env.MAILJET_SENDER;
   });
 
   test('sends merchant template with merchant account and set customer notified', async () => {
@@ -145,6 +146,13 @@ describe('Order emails', () => {
     await handleApiEvent(mockEvent(order, ['fulfillments'], data));
     assert.strictEqual(calls.mailjet[0].user, 'env-key');
     assert.strictEqual(calls.mailjet[0].message.TemplateID, 3364381);
+    // Merchant sender is not validated on env account (Mailjet 403), only the reply-to
+    assert.deepStrictEqual(
+      calls.mailjet[0].message.From,
+      { Name: 'Minha Loja', Email: 'noreply@e-com.club' },
+    );
+    assert.strictEqual(calls.mailjet[0].message.ReplyTo.Email, 'loja@example.com');
+    assert.strictEqual(calls.mailjet[0].message.TemplateErrorReporting.Email, 'loja@example.com');
     process.env.MAILJET_TEMPLATE_ID = '999';
     await handleApiEvent(mockEvent(order, ['fulfillments'], data));
     assert.strictEqual(calls.mailjet[1].message.TemplateID, 999);

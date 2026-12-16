@@ -10,7 +10,7 @@ Emails are sent on order payment and fulfillment status changes, with the first 
 2. e-com.plus default template, if `MAILJET_KEY` and `MAILJET_SECRET` env vars are set and the merchant has no Mailjet keys on app settings;
 3. Store default transactional email (HTML), also used if the template ID isn't found on Mailjet account.
 
-Emails are sent with the merchant Mailjet account when its keys are set on app settings, otherwise with the env account. The sender (`mailjet_from.email`) must be validated on the account used.
+Emails are sent with the merchant Mailjet account when its keys are set on app settings, from `mailjet_from.email`, which must be validated on that account. Otherwise they're sent with the env account from `MAILJET_SENDER` (default `noreply@e-com.club`), with `mailjet_from.email` as reply-to.
 
 Abandoned cart emails (daily) are sent only with a merchant template for _Carrinho Abandonado_, after `is_abandoned_after_days` (default `1`, `0` disables).
 
@@ -20,6 +20,7 @@ All fields from order/cart are sent as variables (`{{ var:number }}`), empty whe
 
 - `MAILJET_KEY` and `MAILJET_SECRET`: Mailjet account to use when not set on app settings (GitHub action inputs `mailjet-key` and `mailjet-secret`);
 - `MAILJET_TEMPLATE_ID`: Replaces the default template ID;
+- `MAILJET_SENDER`: Sender validated on the env account, default `noreply@e-com.club`;
 - `CRONTAB_MAILJET_ABANDONED_CARTS`: Abandoned carts schedule, default `40 9 * * *`.
 
-Disable the default `emails` app (ID `1243`) to prevent sending order emails twice.
+While this app is active with a Mailjet account (app settings or env), the default `emails` app (ID `1243`) skips order emails, so customers aren't emailed twice.

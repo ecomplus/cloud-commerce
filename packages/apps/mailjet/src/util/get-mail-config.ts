@@ -44,13 +44,13 @@ export const getEnvAuth = () => {
 export const getAuthAndTemplate = (
   appData: MailjetAppData,
   trigger: MailTrigger,
-): { auth: MailjetAuth, templateId?: number } | null => {
+): { auth: MailjetAuth, templateId?: number, isEnvAccount: boolean } | null => {
   const templateId = findTemplateId(appData, trigger);
   const appAuth = getAppAuth(appData);
   if (appAuth) {
     /* Merchant sender is validated on the merchant account only, so it's never
     switched to the env account (with default template) for triggers with no template */
-    return { auth: appAuth, templateId };
+    return { auth: appAuth, templateId, isEnvAccount: false };
   }
   const envAuth = getEnvAuth();
   if (!envAuth) return null;
@@ -59,18 +59,35 @@ export const getAuthAndTemplate = (
     templateId: templateId
       || Number(process.env.MAILJET_TEMPLATE_ID)
       || DEFAULT_TEMPLATE_ID,
+    isEnvAccount: true,
   };
 };
 
-export const getAddresses = (appData: MailjetAppData, store: StoreInfo) => {
+// Sender validated on the env (e-com.plus) Mailjet account, as on V1 app
+const ENV_ACCOUNT_SENDER = 'noreply@e-com.club';
+
+/* Sender and reply-to, Mailjet rejects (403) senders not validated on the account,
+so the merchant email is only the reply-to with the env account */
+export const getAddresses = (
+  appData: MailjetAppData,
+  store: StoreInfo,
+  isEnvAccount = false,
+) => {
   const { name, email } = appData.mailjet_from || {};
-  const { MAIL_SENDER, MAIL_SENDER_NAME, MAIL_REPLY_TO } = process.env;
+  const {
+    MAIL_SENDER,
+    MAIL_SENDER_NAME,
+    MAIL_REPLY_TO,
+    MAILJET_SENDER,
+  } = process.env;
   const Name = name || MAIL_SENDER_NAME || store.name || '';
   const replyEmail = email || MAIL_REPLY_TO || store.contact_email;
   return {
     from: {
       Name,
-      Email: email || MAIL_SENDER || 'noreply@e-com.club',
+      Email: isEnvAccount
+        ? MAILJET_SENDER || ENV_ACCOUNT_SENDER
+        : email || MAIL_SENDER || ENV_ACCOUNT_SENDER,
     },
     merchant: replyEmail ? { Name, Email: replyEmail } : undefined,
   };

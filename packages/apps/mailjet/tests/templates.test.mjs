@@ -57,6 +57,24 @@ describe('Merchant templates', () => {
     assert.deepStrictEqual(from, { Name: 'Loja', Email: 'noreply@e-com.club' });
     assert.deepStrictEqual(merchant, { Name: 'Loja', Email: 'c@loja.com' });
   });
+
+  test('merchant email is only the reply-to with env account', () => {
+    const appData = { mailjet_from: { name: 'Minha Loja', email: 'loja@example.com' } };
+    const store = { name: 'Loja' };
+    const { MAILJET_SENDER } = process.env;
+    delete process.env.MAILJET_SENDER;
+    try {
+      assert.strictEqual(getAddresses(appData, store).from.Email, 'loja@example.com');
+      const { from, merchant } = getAddresses(appData, store, true);
+      assert.deepStrictEqual(from, { Name: 'Minha Loja', Email: 'noreply@e-com.club' });
+      assert.deepStrictEqual(merchant, { Name: 'Minha Loja', Email: 'loja@example.com' });
+      process.env.MAILJET_SENDER = 'envios@e-com.plus';
+      assert.strictEqual(getAddresses(appData, store, true).from.Email, 'envios@e-com.plus');
+    } finally {
+      if (MAILJET_SENDER) process.env.MAILJET_SENDER = MAILJET_SENDER;
+      else delete process.env.MAILJET_SENDER;
+    }
+  });
 });
 
 describe('Template variables', () => {
