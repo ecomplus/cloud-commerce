@@ -67,7 +67,7 @@
     "@unocss/astro": "^66.15.0",
     "unocss": "^66.15.0",
     "unplugin-auto-import": "^19.3.0",
-    "vue": "^3.5.46",
+    "vue": "^3.5.48",
     "wade": "0.3.3",
     "yaml": "^2.9.1"
   },

@@ -45,7 +45,7 @@
     "firebase-functions": "^7.4.1",
     "mitt": "^3.0.1",
     "mrmime": "^2.0.1",
-    "vue": "^3.5.46",
+    "vue": "^3.5.48",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
