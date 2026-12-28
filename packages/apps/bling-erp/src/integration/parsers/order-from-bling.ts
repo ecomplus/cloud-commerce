@@ -2,6 +2,9 @@ import type { Orders } from '@cloudcommerce/types';
 
 type ShippingLines = Exclude<Orders['shipping_lines'], undefined>;
 
+// A nota pode ter sido digitada no painel sem os zeros à esquerda
+const parseInvoiceNumber = (number: any) => String(number || '').trim().replace(/^0+/, '');
+
 export default (
   blingOrder: Record<string, any>,
   shippingLines: ShippingLines | undefined,
@@ -65,7 +68,7 @@ export default (
         shippingLine.invoices = [];
       }
       const invoiceIndex = shippingLine.invoices.findIndex(({ number }) => {
-        return number === String(nota.numero);
+        return parseInvoiceNumber(number) === parseInvoiceNumber(nota.numero);
       });
       if (invoiceIndex === -1) {
         const invoice: Record<string, any> = {

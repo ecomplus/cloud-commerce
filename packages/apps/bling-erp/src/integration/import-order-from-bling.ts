@@ -4,6 +4,7 @@ import { logger } from '@cloudcommerce/firebase/lib/config';
 import { createBlingClient } from '../bling-auth/client';
 import parseOrder from './parsers/order-from-bling';
 import parseStatusFromBling from './parsers/status-from-bling';
+import getOrderInvoice from './helpers/get-order-invoice';
 import shouldAdvanceFulfillment from './helpers/should-advance-fulfillment';
 import shouldApplyFinancialStatus from './helpers/should-apply-financial-status';
 
@@ -76,6 +77,7 @@ const importOrderFromBling = async (
   }
   const order = result[0] as Orders;
 
+  blingOrder.nota = await getOrderInvoice(bling, blingOrder, order.shipping_lines?.[0]);
   const partialOrder = parseOrder(blingOrder, order.shipping_lines);
   const promises: Array<Promise<any>> = [];
   if (partialOrder && Object.keys(partialOrder).length) {
