@@ -2,6 +2,7 @@ import type { Products, CheckoutBody } from '@cloudcommerce/types';
 import type { Items, Item } from '../../types';
 import api from '@cloudcommerce/api';
 import { logger } from '@cloudcommerce/firebase/lib/config';
+import fixCustomizations from './fix-customizations';
 
 type BodyCheckItem = Products | Products & Exclude<Products['variations'], undefined>[number] | undefined;
 
@@ -73,9 +74,11 @@ export default async (
       continue;
     }
 
+    let product: Products | undefined;
     const proceedItem = () => {
       // additions to final price
       if (Array.isArray(item.customizations)) {
+        item.customizations = fixCustomizations(item.customizations, product);
         item.customizations.forEach((customization) => {
           if (item.final_price) {
             if (customization.add_to_price) {
@@ -86,12 +89,14 @@ export default async (
             }
           }
         });
+        if (item.final_price && item.final_price < 0) {
+          item.final_price = 0;
+        }
       }
       // done
       doFinally();
     };
 
-    let product: Products | undefined;
     try {
       // eslint-disable-next-line no-await-in-loop
       product = (await api.get(`products/${item.product_id}`, {
