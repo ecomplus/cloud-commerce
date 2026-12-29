@@ -28,9 +28,9 @@
   },
   "dependencies": {
     "@cloudcommerce/firebase": "workspace:*",
-    "axios": "^1.21.1",
+    "axios": "^1.23.0",
     "ejs": "^3.1.10",
-    "nodemailer": "^10.6.1"
+    "nodemailer": "^10.6.11"
   },
   "devDependencies": {
     "@cloudcommerce/types": "workspace:*",
