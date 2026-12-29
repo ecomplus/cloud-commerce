@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.65.4](https://github.com/ecomplus/cloud-commerce/compare/v2.65.3...v2.65.4) (2026-12-29)
+
+
+### Bug Fixes
+
+* Consistent store data on pages, CMS preview and checkout ([a25c667](https://github.com/ecomplus/cloud-commerce/commit/a25c66709ce379a8acc5ff0f07d1490d4af62bf3))
+* **deps:** update dependency vue to ^3.5.48 ([da2acf8](https://github.com/ecomplus/cloud-commerce/commit/da2acf899465fa5fec7df7e7c92c98bdbf4d3bb1))
+* **deps:** update non-major dependencies ([b205e66](https://github.com/ecomplus/cloud-commerce/commit/b205e668f02476afd4846f3bb3168993a5ec2741))
+
 ## [2.65.3](https://github.com/ecomplus/cloud-commerce/compare/v2.65.2...v2.65.3) (2026-12-09)
 
 
