@@ -1,5 +1,6 @@
 import type { Categories, Brands } from '@cloudcommerce/api/types';
 import { EventEmitter } from 'node:events';
+import { toInlineJSON } from '../../helpers/inline-data';
 
 export type Props<T extends string = string> = {
   field: T;
@@ -39,8 +40,8 @@ const useSharedData = async <T extends string = string>(props: Props<T>) => {
   return {
     value,
     getInlineClientJS: () => `
-window.$storefront.data['${field}'] = ${JSON.stringify(value)};
-window.dispatchEvent(new Event('storefront:data:${field}'));`,
+window.$storefront.data[${toInlineJSON(field)}] = ${toInlineJSON(value)};
+window.dispatchEvent(new Event(${toInlineJSON(`storefront:data:${field}`)}));`,
   };
 };
 

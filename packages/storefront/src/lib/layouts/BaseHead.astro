@@ -8,6 +8,7 @@ import {
   inStock as checkInStock,
 } from '@ecomplus/utils';
 import { i19searchProducts } from '@@i18n';
+import { toInlineJSON } from '../../helpers/inline-data';
 
 // @ts-ignore
 const isPWA = pwaInfo !== false; // config/astro/mock-pwa-info.mjs
@@ -26,7 +27,7 @@ const {
   domain,
   primaryColor,
   settings,
-  isPreview,
+  isCmsPreview,
   getContent,
 } = Astro.locals.routeContext;
 if (fetchingApiContext) {
@@ -87,16 +88,16 @@ if (!ogImage) {
 
 let inlineClientJS = `
 window.ECOM_STORE_ID = ${storeId};
-window.ECOM_LANG = '${lang}';
-window.ECOM_CURRENCY = '${currency}';
-window.ECOM_CURRENCY_SYMBOL = '${currencySymbol}';
-window.ECOM_COUNTRY_CODE = '${countryCode}';
+window.ECOM_LANG = ${toInlineJSON(lang)};
+window.ECOM_CURRENCY = ${toInlineJSON(currency)};
+window.ECOM_CURRENCY_SYMBOL = ${toInlineJSON(currencySymbol)};
+window.ECOM_COUNTRY_CODE = ${toInlineJSON(countryCode)};
 window.GIT_BRANCH = '${import.meta.env.GIT_BRANCH || ''}';
 window.GIT_REPO = '${import.meta.env.GIT_REPO || import.meta.env.GITHUB_REPO || ''}';
 window.GCLOUD_PROJECT = '${import.meta.env.GCLOUD_PROJECT || ''}';
 window.AWIN_ADVERTISER_ID = '${import.meta.env.AWIN_ADVERTISER_ID || ''}';
 window.AWIN_S2S_ENABLED = ${!!(import.meta.env.AWIN_ADVERTISER_ID && import.meta.env.AWIN_API_KEY)};
-window.$storefront = ${JSON.stringify({ settings, data: {} })};`;
+window.$storefront = ${toInlineJSON({ settings, data: {} })};`;
 if (apiContext.error) {
   const { message, statusCode } = apiContext.error;
   if (statusCode) {
@@ -104,7 +105,7 @@ if (apiContext.error) {
   }
   const url = Astro.url.pathname;
   inlineClientJS += `
-console.error(${JSON.stringify(message)});
+console.error(${toInlineJSON(message)});
 setTimeout(() => {
   window.location.replace("/~fallback?status=${statusCode}&url=${encodeURIComponent(url)}");
 }, 1);`;
@@ -133,15 +134,15 @@ if (apiDoc) {
     return nestedDoc;
   };
   inlineClientJS += `
-window._firstLoadContextId = '${apiDoc._id}';`;
+window._firstLoadContextId = ${toInlineJSON(apiDoc._id)};`;
   contextInlineClientJS = `
-$storefront.apiContext = ${JSON.stringify({
+$storefront.apiContext = ${toInlineJSON({
     resource: apiContext.resource,
     doc: minifyApiDoc({ ...apiDoc }),
     // timestamp: Date.now(),
   })};
 $storefront.context /* DEPRECATED */ = $storefront.apiContext;
-_emitApiContext('${apiDoc._id}');`;
+_emitApiContext(${toInlineJSON(apiDoc._id)});`;
 } else {
   inlineClientJS += `
 window._firstLoadContextId = null;`;
@@ -151,7 +152,7 @@ delete $storefront.apiContext;
 delete $storefront.context;
 _emitApiContext();`;
 }
-if (isPreview) {
+if (isCmsPreview) {
   inlineClientJS += `
 window.$isCmsPreview = true;`;
 }
@@ -177,18 +178,18 @@ if (abExperimentIds.length) {
   });
   if (abExperiments.length) {
     inlineClientJS += `
-window._abExperiments = ${JSON.stringify(abExperiments)};`;
+window._abExperiments = ${toInlineJSON(abExperiments)};`;
   }
 }
 
-const inlineJSONLdOrg = JSON.stringify({
+const inlineJSONLdOrg = toInlineJSON({
   '@context': 'http://schema.org',
   '@type': 'Organization',
   name: settings.name,
   url: `https://${domain}/`,
   logo: `https://${domain}${settings.logo}`,
 });
-const inlineJSONLdWebsite = JSON.stringify({
+const inlineJSONLdWebsite = toInlineJSON({
   '@context': 'http://schema.org',
   '@type': 'WebSite',
   url: `https://${domain}/`,
@@ -241,7 +242,7 @@ if (
   if (product.gtin?.length) {
     productJSONLd.gtin = product.gtin[0];
   }
-  inlineJSONLdOffer = JSON.stringify(productJSONLd);
+  inlineJSONLdOffer = toInlineJSON(productJSONLd);
 }
 const generator = `e-com.plus @cloudcommerce/storefront, ${Astro.generator}`;
 ---

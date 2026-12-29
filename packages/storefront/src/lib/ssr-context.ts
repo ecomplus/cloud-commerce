@@ -10,6 +10,8 @@ import api from '@cloudcommerce/api';
 import { asyncLocalStorage as _als } from '../../config/astro/node-middleware.mjs';
 import _getConfig from '../../config/storefront.config.mjs';
 import { emitStorefrontInit } from '../init-emitter';
+import { escapeHTML } from '../helpers/inline-data';
+import { parsePreviewContents, withPreviewContents } from '../helpers/preview-content';
 import { termify } from '../helpers/sf-utils';
 
 export type StorefrontConfig = {
@@ -138,26 +140,6 @@ const loadRouteContext = async (
   const isPreview = urlPath.startsWith('/~preview');
   if (isPreview) {
     urlPath = urlPath.replace(/^\/~[^/]+\/?/, '/');
-    const getQueryContent = (filename: string) => {
-      const contentJson = url.searchParams.get(`content:${filename}`);
-      if (typeof contentJson === 'string') {
-        try {
-          const content = JSON.parse(contentJson);
-          return content;
-        } catch {
-          //
-        }
-      }
-      return null;
-    };
-    global.$storefrontCmsHandler = ({ filename, loadLocal }) => {
-      const content = getQueryContent(filename);
-      if (filename === 'settings') return content || loadLocal();
-      return new Promise((resolve) => {
-        if (content) resolve(content);
-        loadLocal().then(resolve);
-      });
-    };
   }
   const isHomepage = urlPath === '/';
   const isSearchPage = !isHomepage && (urlPath.startsWith('/s/') || urlPath === '/s');
@@ -168,8 +150,15 @@ const loadRouteContext = async (
       searchPageTerm = termify(decodeURIComponent(pathTerm));
     }
   }
-  const config = getConfig();
+  let config = getConfig();
   globalThis.$storefront.settings = config.settings;
+  let isCmsPreview = false;
+  if (isPreview) {
+    const previewContents = parsePreviewContents(url.searchParams, Astro.request.headers);
+    isCmsPreview = Object.keys(previewContents).length > 0;
+    config = withPreviewContents(config, previewContents);
+    Astro.response.headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+  }
   let cmsContent: PageContent & { $filename?: `${string}/${string}` } | null = {
     sections: [],
   };
@@ -202,7 +191,7 @@ const loadRouteContext = async (
     } else if (slug.startsWith('_api/') || slug === '_analytics') {
       const err: any = new Error(`/${slug} route not implemented on SSR directly`);
       Astro.response.status = 501;
-      err.responseHTML = `<head></head><body>${err.message}</body>`;
+      err.responseHTML = `<head></head><body>${escapeHTML(err.message)}</body>`;
       throw err;
     } else {
       const prefetchingsIndex = apiPrefetchings.findIndex((pr) => pr === null);
@@ -307,7 +296,7 @@ const loadRouteContext = async (
     Astro.locals.assetsPrefix = '';
   }
   if (isPreview) {
-    setResponseCache(Astro, 0);
+    Astro.response.headers.set('Cache-Control', 'private, no-store');
   } else if (urlPath === '/~fallback') {
     setResponseCache(Astro, 3600, 86400);
   } else {
@@ -334,6 +323,7 @@ const loadRouteContext = async (
     apiContext,
     apiState,
     isPreview,
+    isCmsPreview,
     sid,
     // Astro,
   };

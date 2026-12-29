@@ -50,6 +50,11 @@ readFile(joinPath(baseDir, 'dist/server/static-builds.csv'), 'utf-8')
   })
   .catch(logger.warn);
 
+const escapeHTML = (text: string) => text
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
+
 export default async (req: Request, res: Response) => {
   if (req.path.startsWith('/~partytown') || req.path.startsWith('/~reverse-proxy')) {
     res.sendStatus(404);
@@ -341,10 +346,10 @@ export default async (req: Request, res: Response) => {
         .send('<html><head>'
           + '<meta http-equiv="refresh" content="0; '
             + `url=/~fallback?status=${status}&url=${encodeURIComponent(pathname)}"/>`
-          + `</head><body>${err.toString()}</body></html>`);
+          + `</head><body>${escapeHTML(err.toString())}</body></html>`);
     } else {
       setStatusAndCache(status, 'public, max-age=120, s-maxage=600')
-        .send(err.toString());
+        .send(escapeHTML(err.toString()));
     }
     resolveHeadersSent?.(null);
     resolveHeaders?.([status, res.getHeaders()]);
