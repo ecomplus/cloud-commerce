@@ -3,7 +3,9 @@ import { Head } from 'astro-capo';
 import BaseBody from '@@sf/layouts/BaseBody.astro';
 
 const { getContent } = Astro.locals.routeContext;
-const { customCode } = await getContent('layout');
+// The CMS page (/admin/) never runs custom code: it holds the editor session
+const isCms = /^\/admin(\/|$)/.test(Astro.url.pathname);
+const { customCode } = isCms ? { customCode: null } : await getContent('layout');
 ---
 
 <Head>
