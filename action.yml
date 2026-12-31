@@ -6,7 +6,7 @@ inputs:
     description: 'The `GITHUB_TOKEN` secret'
     required: true
   github-persistent-token:
-    description: 'Long life token for GitHub API'
+    description: 'Deprecated, no longer used'
   firebase-service-account:
     description: 'Firebase service account JSON'
     required: true
@@ -284,7 +284,6 @@ runs:
         GIT_BRANCH: ${{ env.git_branch }}
         DEPLOY_CODEBASE: ${{ env.deploy_codebase }}
         GITHUB_REPO: ${{ github.event.repository.full_name }}
-        GITHUB_TOKEN: ${{ inputs.github-persistent-token || inputs.github-token }}
         FIREBASE_SERVICE_ACCOUNT: ${{ inputs.firebase-service-account }}
         ECOM_AUTHENTICATION_ID: ${{ inputs.ecom-authentication-id }}
         ECOM_API_KEY: ${{ inputs.ecom-api-key }}
@@ -344,7 +343,6 @@ runs:
         GIT_BRANCH=$GIT_BRANCH
         DEPLOY_CODEBASE=$DEPLOY_CODEBASE
         GITHUB_REPO=$GITHUB_REPO
-        GITHUB_TOKEN=$GITHUB_TOKEN
         ECOM_AUTHENTICATION_ID=$ECOM_AUTHENTICATION_ID
         ECOM_API_KEY=$ECOM_API_KEY
         PASSPORT_UNVERIFIED_AUTH=$PASSPORT_UNVERIFIED_AUTH
