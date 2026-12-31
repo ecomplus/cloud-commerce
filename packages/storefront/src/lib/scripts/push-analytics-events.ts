@@ -203,7 +203,7 @@ const startAnalytics = () => {
 if (
   !import.meta.env.SSR
   && !window.location.search.includes(`__isrV=${deployRand}`)
-  && !window.location.pathname.startsWith('/admin/')
+  && !/^\/admin(\/|$)/.test(window.location.pathname)
 ) {
   const unwatch = watch(isAbExpReady, (_isAbExpReady) => {
     if (!_isAbExpReady) return;

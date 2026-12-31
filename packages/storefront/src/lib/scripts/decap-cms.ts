@@ -36,8 +36,8 @@ const cmsAuthBaseUrl = 'https://ecomplus.app/api/cms-auth';
 const decapVersion = '3.20.0';
 const decapIntegrity = 'sha384-HwuwUUFG7xQ+KVx/w3JXTR0f8lFB70dK+z1dLpZcbwrE2d8r6b18AxDgX4iuUl12';
 
-// Single use code of the GitHub login, read and removed from the URL (and history)
-// before any other script loads
+// Single use code of the GitHub login (2 minutes), read and removed from the URL and
+// history before Decap CMS loads
 let cmsLoginCode: string | null = null;
 if (!import.meta.env.SSR && window.location.hash.startsWith('#cms_code=')) {
   cmsLoginCode = window.location.hash.slice(10);
@@ -51,8 +51,39 @@ if (!import.meta.env.SSR && window.location.hash.startsWith('#cms_code=')) {
 const getCmsLoginUrl = () => {
   const url = new URL(cmsAuthBaseUrl);
   url.searchParams.set('store_id', `${window.ECOM_STORE_ID}`);
-  url.searchParams.set('redirect', `${window.location.origin}${window.location.pathname}`);
+  url.searchParams.set('redirect', `${window.location.origin}/admin/`);
   return url.toString();
+};
+
+const decapUserKey = 'decap-cms-user';
+let cmsToken: string | null = null;
+
+// Decap CMS logout only removes its stored user: also end the session on ecomplus.app
+const revokeOnLogout = () => {
+  const { removeItem } = Storage.prototype;
+  Storage.prototype.removeItem = function removeItemAndRevoke(this: Storage, key: string) {
+    if (this === window.localStorage && key === decapUserKey) {
+      let token = cmsToken;
+      try {
+        token = JSON.parse(this.getItem(key) || '{}').token || token;
+      } catch {
+        // keep the page token
+      }
+      cmsToken = null;
+      if (typeof token === 'string' && token.startsWith('ecms_')) {
+        fetch(`${cmsAuthBaseUrl}/logout`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ store_id: window.ECOM_STORE_ID }),
+          keepalive: true,
+        }).catch(() => null);
+      }
+    }
+    return removeItem.call(this, key);
+  };
 };
 
 const authAndInitCms = async (storeData: CmsStoreData) => {
@@ -114,39 +145,45 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     if (cmsConfig.publish_mode === undefined) {
       cmsConfig.publish_mode = 'editorial_workflow';
     }
-    let token: string | null = null;
+    revokeOnLogout();
     if (cmsLoginCode) {
-      const res = await afetch(`${cmsAuthBaseUrl}/token`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ store_id: ECOM_STORE_ID, code: cmsLoginCode }),
-      });
+      const code = cmsLoginCode;
       cmsLoginCode = null;
-      if (res.ok) {
-        const data = await res.json();
-        if (typeof data.token === 'string') {
-          token = data.token;
-          // restored by the CMS on init, as after its own login
-          window.localStorage.setItem('decap-cms-user', JSON.stringify({
-            token,
-            backendName: 'github',
-            login: data.login,
-            name: data.name,
-          }));
+      try {
+        const res = await afetch(`${cmsAuthBaseUrl}/token`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ store_id: ECOM_STORE_ID, code }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.token === 'string') {
+            cmsToken = data.token;
+            // restored by the CMS on init, as after its own login
+            window.localStorage.setItem(decapUserKey, JSON.stringify({
+              token: cmsToken,
+              backendName: 'github',
+              login: data.login,
+              name: data.name,
+            }));
+          }
         }
+      } catch (err) {
+        // the CMS still opens, on its login screen
+        console.error(err);
       }
     }
     // Ref.: https://github.com/decaporg/decap-cms/blob/e93c94f1ce707719dfb7750af82b17c38b461831/packages/decap-cms-lib-auth/src/netlify-auth.js#L46
     // "Login with GitHub": the session from this page login, or a new GitHub login
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || event.data !== 'authorizing:github') return;
-      if (!token) {
+      if (!cmsToken) {
         location.href = getCmsLoginUrl();
         return;
       }
       window.postMessage(
         `authorization:github:success:${JSON.stringify({
-          token,
+          token: cmsToken,
           provider: 'github',
         })}`,
         location.origin,
