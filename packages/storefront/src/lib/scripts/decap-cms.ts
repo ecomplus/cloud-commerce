@@ -117,18 +117,20 @@ const clearCmsSession = (revoke: boolean) => {
 // Only for the platform backend (ecomplus.app session): a store backend with its own OAuth
 // keeps Decap CMS default storage
 let isMemoryUser = true;
-let removeStoredUser = () => {};
+let removeStoredUser: (onlyCmsSession?: boolean) => void = () => {};
 
 if (isCmsPage) {
   const { getItem, setItem, removeItem } = Storage.prototype;
-  removeStoredUser = () => {
+  removeStoredUser = (onlyCmsSession) => {
     try {
       // a session stored by an older version of this page
       const storedUser = getItem.call(window.localStorage, decapUserKey);
       if (storedUser !== null) {
-        removeItem.call(window.localStorage, decapUserKey);
         const { token } = JSON.parse(storedUser);
-        if (typeof token === 'string') revokeCmsSession(token);
+        const isCmsSession = typeof token === 'string' && token.startsWith('ecms_');
+        if (onlyCmsSession && !isCmsSession) return;
+        removeItem.call(window.localStorage, decapUserKey);
+        if (isCmsSession) revokeCmsSession(token);
       }
     } catch {
       // nothing stored
@@ -154,12 +156,8 @@ if (isCmsPage) {
   // Decap CMS logout: also end the session on ecomplus.app
   Storage.prototype.removeItem = function removeItemCms(this: Storage, key: string) {
     if (isUserKey(this, key)) {
-      if (isCmsSessionUsed) {
-        clearCmsSession(true);
-      } else {
-        // restoring it failed (a network error): "Login with GitHub" reuses the session
-        cmsUser = null;
-      }
+      // not revoked when restoring it failed (a network error), it expires on its own
+      clearCmsSession(true);
       return;
     }
     removeItem.call(this, key);
@@ -295,15 +293,12 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     return;
   }
   await exchangingCode;
-  // A store backend of its own (own OAuth `base_url`, another backend or API) is kept as
+  // A store backend of its own (own OAuth `base_url`, or another backend) is kept as
   // configured, and never gets the ecomplus.app session
   const customBackend = cmsConfig.backend || {};
-  if (
-    customBackend.base_url
-    || (customBackend.name && customBackend.name !== 'github')
-    || (customBackend.api_root && !String(customBackend.api_root).startsWith('https://ecomplus.app/'))
-  ) {
+  if (customBackend.base_url || (customBackend.name && customBackend.name !== 'github')) {
     clearCmsSession(true);
+    removeStoredUser(true);
     isMemoryUser = false;
   } else {
     removeStoredUser();
