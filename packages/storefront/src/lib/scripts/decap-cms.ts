@@ -35,56 +35,177 @@ const initCmsWithPreview = () => {
 const cmsAuthBaseUrl = 'https://ecomplus.app/api/cms-auth';
 const decapVersion = '3.20.0';
 const decapIntegrity = 'sha384-HwuwUUFG7xQ+KVx/w3JXTR0f8lFB70dK+z1dLpZcbwrE2d8r6b18AxDgX4iuUl12';
+const decapUserKey = 'decap-cms-user';
+const returnRouteKey = 'cms-return-route';
 
-// Single use code of the GitHub login (2 minutes), read and removed from the URL and
-// history before Decap CMS loads
+const isCmsPage = !import.meta.env.SSR
+  && /^\/admin(\/|$)/.test(window.location.pathname);
+// Decap CMS route, as `#/collections/pages/entries/home`
+const isCmsRoute = (route: unknown): route is string => typeof route === 'string'
+  && route.length < 1024
+  && /^#\/[\w\-./~%:@!$&'()*+,;=?]*$/.test(route);
+
+// Single use code of the GitHub login (2 minutes), read and removed from the URL, the
+// history and the page session before anything else uses it
 let cmsLoginCode: string | null = null;
-if (!import.meta.env.SSR && window.location.hash.startsWith('#cms_code=')) {
+if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
   cmsLoginCode = window.location.hash.slice(10);
+  let route: string | null = null;
+  try {
+    route = window.sessionStorage.getItem(returnRouteKey);
+    window.sessionStorage.removeItem(returnRouteKey);
+  } catch {
+    // no route to restore
+  }
   window.history.replaceState(
     window.history.state,
     document.title,
-    `${window.location.pathname}${window.location.search}`,
+    `${window.location.pathname}${window.location.search}${isCmsRoute(route) ? route : ''}`,
   );
+  const { $storefront } = window as any;
+  if ($storefront?.url) $storefront.url = new URL(window.location.href);
+}
+
+// The CMS session lives in this page memory only: never in the origin storage, which the
+// storefront pages (custom code, third-party scripts) can read
+let cmsUser: string | null = null;
+let cmsToken: string | null = null;
+let cmsExpiryTimer: ReturnType<typeof setTimeout> | undefined;
+
+const revokeCmsSession = (token: string | null) => {
+  if (!token || !token.startsWith('ecms_')) return;
+  fetch(`${cmsAuthBaseUrl}/logout`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ store_id: window.ECOM_STORE_ID }),
+  }).catch(() => null);
+};
+
+const clearCmsSession = (revoke: boolean) => {
+  const token = cmsToken;
+  cmsUser = null;
+  cmsToken = null;
+  clearTimeout(cmsExpiryTimer);
+  if (revoke) revokeCmsSession(token);
+};
+
+if (isCmsPage) {
+  const { getItem, setItem, removeItem } = Storage.prototype;
+  try {
+    // a session stored by an older version of this page
+    const storedUser = getItem.call(window.localStorage, decapUserKey);
+    if (storedUser !== null) {
+      removeItem.call(window.localStorage, decapUserKey);
+      const { token } = JSON.parse(storedUser);
+      if (typeof token === 'string') revokeCmsSession(token);
+    }
+  } catch {
+    // nothing stored
+  }
+  // Decap CMS keeps its user through localStorage get/set/removeItem only
+  const isUserKey = (storage: Storage, key: unknown) => {
+    return key === decapUserKey && storage === window.localStorage;
+  };
+  Storage.prototype.getItem = function getItemCms(this: Storage, key: string) {
+    if (isUserKey(this, key)) return cmsUser;
+    return getItem.call(this, key);
+  };
+  Storage.prototype.setItem = function setItemCms(this: Storage, key: string, value: string) {
+    if (isUserKey(this, key)) {
+      cmsUser = String(value);
+      return;
+    }
+    setItem.call(this, key, value);
+  };
+  // Decap CMS logout: also end the session on ecomplus.app
+  Storage.prototype.removeItem = function removeItemCms(this: Storage, key: string) {
+    if (isUserKey(this, key)) {
+      clearCmsSession(true);
+      return;
+    }
+    removeItem.call(this, key);
+  };
 }
 
 const getCmsLoginUrl = () => {
+  // GitHub login returns only to the store domain, from any host serving this page
+  const { domain } = (window as any).$storefront?.settings || {};
+  const origin = typeof domain === 'string' && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domain)
+    ? `https://${domain.toLowerCase()}`
+    : window.location.origin;
   const url = new URL(cmsAuthBaseUrl);
   url.searchParams.set('store_id', `${window.ECOM_STORE_ID}`);
-  url.searchParams.set('redirect', `${window.location.origin}/admin/`);
+  url.searchParams.set('redirect', `${origin}/admin/`);
   return url.toString();
 };
 
-const decapUserKey = 'decap-cms-user';
-let cmsToken: string | null = null;
-
-// Decap CMS logout only removes its stored user: also end the session on ecomplus.app
-const revokeOnLogout = () => {
-  const { removeItem } = Storage.prototype;
-  Storage.prototype.removeItem = function removeItemAndRevoke(this: Storage, key: string) {
-    if (this === window.localStorage && key === decapUserKey) {
-      let token = cmsToken;
-      try {
-        token = JSON.parse(this.getItem(key) || '{}').token || token;
-      } catch {
-        // keep the page token
-      }
-      cmsToken = null;
-      if (typeof token === 'string' && token.startsWith('ecms_')) {
-        fetch(`${cmsAuthBaseUrl}/logout`, {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ store_id: window.ECOM_STORE_ID }),
-          keepalive: true,
-        }).catch(() => null);
-      }
+const startCmsLogin = () => {
+  if (isCmsRoute(window.location.hash)) {
+    try {
+      window.sessionStorage.setItem(returnRouteKey, window.location.hash);
+    } catch {
+      // back to the CMS home
     }
-    return removeItem.call(this, key);
-  };
+  }
+  window.location.href = getCmsLoginUrl();
 };
+
+const showCmsSessionExpired = () => {
+  clearCmsSession(false);
+  if (document.getElementById('cms-session-expired')) return;
+  const box = document.createElement('div');
+  box.id = 'cms-session-expired';
+  box.setAttribute('role', 'alert');
+  box.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:24px;'
+    + 'transform:translateX(-50%);max-width:90vw;padding:12px 16px;border-radius:6px;'
+    + 'background:#1f2328;color:#fff;font:14px/1.5 system-ui,sans-serif;'
+    + 'box-shadow:0 4px 16px rgba(0,0,0,.3)';
+  box.textContent = 'Sua sessão no CMS expirou. ';
+  const link = document.createElement('a');
+  link.href = '#';
+  link.textContent = 'Entrar de novo com o GitHub';
+  link.style.cssText = 'color:#8cc4ff;font-weight:600';
+  link.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    startCmsLogin();
+  });
+  box.appendChild(link);
+  document.body.appendChild(box);
+};
+
+// Started at once, while Decap CMS downloads
+const exchangingCode = cmsLoginCode
+  ? afetch(`${cmsAuthBaseUrl}/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ store_id: window.ECOM_STORE_ID, code: cmsLoginCode }),
+  })
+    .then(async (res) => {
+      if (!res.ok) return;
+      const data = await res.json();
+      if (typeof data.token !== 'string' || !data.token.startsWith('ecms_')) return;
+      cmsToken = data.token;
+      // restored by the CMS on init, as after its own login
+      cmsUser = JSON.stringify({
+        token: cmsToken,
+        backendName: 'github',
+        login: data.login,
+        name: data.name,
+      });
+      const expiresIn = Date.parse(data.expires_at) - Date.now();
+      if (expiresIn > 0) {
+        cmsExpiryTimer = setTimeout(showCmsSessionExpired, expiresIn);
+      }
+    })
+    .catch((err) => {
+      // the CMS still opens, on its login screen
+      console.error(err);
+    })
+  : null;
+cmsLoginCode = null;
 
 const authAndInitCms = async (storeData: CmsStoreData) => {
   const {
@@ -109,8 +230,12 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     initCmsWithPreview();
     return;
   }
-  // A backend with its own `base_url` (own OAuth) is kept as configured
-  if (!cmsConfig.backend?.base_url) {
+  await exchangingCode;
+  // A backend with its own `base_url` (own OAuth) is kept as configured, and never gets
+  // the ecomplus.app session
+  if (cmsConfig.backend?.base_url) {
+    clearCmsSession(true);
+  } else {
     const {
       repo,
       branch,
@@ -119,9 +244,11 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
       cms_label_prefix: cmsLabelPrefix,
       preview_context: previewContext,
     } = cmsConfig.backend || {};
+    const apiRoot = `https://ecomplus.app/api/${ECOM_STORE_ID}/git/github`;
     cmsConfig.backend = {
       repo: repo || GIT_REPO || '_owner/_name',
-      branch: branch || 'main',
+      // the repository default branch when not set
+      ...(branch ? { branch } : {}),
       squash_merges: squashMerges !== undefined ? squashMerges : true,
       commit_messages: {
         create: 'Create {{collection}} “{{slug}}”',
@@ -136,7 +263,7 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
       ...(previewContext ? { preview_context: previewContext } : {}),
       // Fixed after any custom config: the CMS session goes to ecomplus.app only
       name: 'github',
-      api_root: `https://ecomplus.app/api/${ECOM_STORE_ID}/git/github`,
+      api_root: apiRoot,
       base_url: location.origin,
       auth_endpoint: location.pathname, // self, emulated popup below
       use_graphql: false,
@@ -145,40 +272,25 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     if (cmsConfig.publish_mode === undefined) {
       cmsConfig.publish_mode = 'editorial_workflow';
     }
-    revokeOnLogout();
-    if (cmsLoginCode) {
-      const code = cmsLoginCode;
-      cmsLoginCode = null;
-      try {
-        const res = await afetch(`${cmsAuthBaseUrl}/token`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ store_id: ECOM_STORE_ID, code }),
-        });
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.token === 'string') {
-            cmsToken = data.token;
-            // restored by the CMS on init, as after its own login
-            window.localStorage.setItem(decapUserKey, JSON.stringify({
-              token: cmsToken,
-              backendName: 'github',
-              login: data.login,
-              name: data.name,
-            }));
-          }
-        }
-      } catch (err) {
-        // the CMS still opens, on its login screen
-        console.error(err);
+    // An expired or revoked session: sign in again, without losing the page
+    const { fetch: _fetch } = window;
+    window.fetch = async (input, init) => {
+      const res = await _fetch(input, init);
+      if (res.status === 401 && cmsToken) {
+        let url = '';
+        if (typeof input === 'string') url = input;
+        else if (input instanceof URL) url = input.href;
+        else if (input instanceof Request) url = input.url;
+        if (url.startsWith(`${apiRoot}/`)) showCmsSessionExpired();
       }
-    }
+      return res;
+    };
     // Ref.: https://github.com/decaporg/decap-cms/blob/e93c94f1ce707719dfb7750af82b17c38b461831/packages/decap-cms-lib-auth/src/netlify-auth.js#L46
     // "Login with GitHub": the session from this page login, or a new GitHub login
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || event.data !== 'authorizing:github') return;
       if (!cmsToken) {
-        location.href = getCmsLoginUrl();
+        startCmsLogin();
         return;
       }
       window.postMessage(
@@ -220,7 +332,7 @@ if (!import.meta.env.SSR) {
       await Promise.all(promises);
       authAndInitCms(storeData);
     };
-    if (window.location.pathname.startsWith('/admin/')) {
+    if (isCmsPage) {
       if (window.CMS) {
         startCms();
       } else {

@@ -3,7 +3,7 @@ import { isMobile, looksLikeBot, requestIdleCallback } from '@@sf/sf-lib';
 const raceAndLoadScripts = async () => {
   if (
     window.CMS || window.$isCmsPreview
-    || /^\/admin(\/|$)/.test(window.location.pathname)
+    || /^\/(admin|~preview)(\/|$)/.test(window.location.pathname)
   ) {
     return;
   }

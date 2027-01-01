@@ -2,16 +2,25 @@
 import { Head } from 'astro-capo';
 import BaseBody from '@@sf/layouts/BaseBody.astro';
 
-const { getContent } = Astro.locals.routeContext;
-// The CMS page (/admin/) never runs custom code: it holds the editor session
+const { getContent, isPreview } = Astro.locals.routeContext;
+// The CMS page (/admin/) holds the editor session and never runs custom code, nor does
+// the CMS preview (/~preview/), framed by it on the same origin; the preview keeps the CSS
 const isCms = /^\/admin(\/|$)/.test(Astro.url.pathname);
 const { customCode } = isCms ? { customCode: null } : await getContent('layout');
+const htmlHead = isPreview ? null : customCode?.htmlHead;
+const htmlBody = isPreview ? null : customCode?.htmlBody;
+// A storefront page opened inside the CMS (a link followed in its preview) stops before
+// any custom code runs
+const frameGuard = 'try{if(window.self!==window.top'
+  + '&&/^\\/admin(\\/|$)/.test(window.top.location.pathname)){'
+  + 'window.stop();document.documentElement.innerHTML=""}}catch(e){}';
 ---
 
 <Head>
+  {!isCms && !isPreview && <script is:inline set:html={frameGuard} />}
   <slot name="base-head" />
   {customCode?.css && <style>{customCode.css}</style>}
-  {customCode?.htmlHead && <Fragment set:html={customCode.htmlHead} />}
+  {htmlHead && <Fragment set:html={htmlHead} />}
   <slot name="base-head-scripts">
     <script src="../scripts/modules-info-preset"></script>
   </slot>
@@ -19,7 +28,7 @@ const { customCode } = isCms ? { customCode: null } : await getContent('layout')
 </Head>
 <BaseBody>
   <slot />
-  {customCode?.htmlBody && <Fragment set:html={customCode.htmlBody} />}
+  {htmlBody && <Fragment set:html={htmlBody} />}
   <slot name="base-body-scripts">
     <script src="../scripts/session-utm"></script>
     <script src="../scripts/push-analytics-events"></script>

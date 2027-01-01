@@ -310,6 +310,11 @@ const loadRouteContext = async (
     Astro.response.headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
     Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     Astro.response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  } else if (/^\/admin(\/|$)/.test(urlPath)) {
+    // The CMS holds the editor session: never framed, and no window handle from the
+    // storefront pages (same origin, custom code) reaches it
+    Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+    Astro.response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
   }
   const routeContext = {
     // @ts-expect-error: lang fallback
