@@ -1,7 +1,7 @@
 {
   "name": "@cloudcommerce/storefront",
   "type": "module",
-  "version": "2.65.2",
+  "version": "2.65.4",
   "description": "e-com.plus Cloud Commerce storefront with Astro",
   "bin": {
     "storefront": "./scripts/build-prod.sh"
@@ -51,29 +51,29 @@
     "@fastify/deepmerge": "^3.2.4",
     "@iconify-json/fa6-brands": "^1.2.6",
     "@iconify-json/heroicons": "^1.2.3",
-    "@iconify-json/logos": "^1.2.20",
+    "@iconify-json/logos": "^1.2.21",
     "@types/gtag.js": "^0.0.20",
     "@vueuse/core": "14.4.0",
     "astro": "4.16.19",
     "astro-capo": "^0.0.1",
     "chroma-js": "^3.3.0",
-    "dotenv": "^17.4.2",
+    "dotenv": "^18.0.10",
     "firebase": "^12.19.0",
-    "image-size": "^2.1.0",
+    "image-size": "^2.4.0",
     "mitt": "^3.0.1",
     "mrmime": "^2.0.1",
     "semver": "^7.8.6",
     "sharp": "^0.33.3",
-    "@unocss/astro": "^66.13.0",
-    "unocss": "^66.13.0",
+    "@unocss/astro": "^66.15.0",
+    "unocss": "^66.15.0",
     "unplugin-auto-import": "^19.3.0",
-    "vue": "^3.5.46",
+    "vue": "^3.5.48",
     "wade": "0.3.3",
     "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@cloudcommerce/eslint": "workspace:*",
     "@cloudcommerce/types": "workspace:*",
-    "@types/react": "^18.3.31"
+    "@types/react": "^19.3.4"
   }
 }

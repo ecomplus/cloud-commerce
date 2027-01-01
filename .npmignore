@@ -1,3 +1,5 @@
+.dev.vars
+
 packages
 !packages/**/dist
 !packages/*/lib

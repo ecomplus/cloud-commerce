@@ -5,5 +5,5 @@ if [ -z "$PAGARMEV5_API_TOKEN" ]; then
 elif [ -z "$PAGARMEV5_PUBLIC_KEY" ]; then
   echo -e "PAGARMEV5_PUBLIC_KEY not set\n"
 else
-  node --test tests/
+  node --test 'tests/*.test.mjs'
 fi

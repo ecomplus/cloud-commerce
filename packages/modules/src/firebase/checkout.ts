@@ -12,6 +12,7 @@ import { ajv, sendRequestError } from './ajv';
 import fixItems from './functions-checkout/fix-items';
 import readOrSaveCustomer from './functions-checkout/read-or-save-customer';
 import { getSubtotalGateError } from './functions-checkout/customer-gates';
+import getModulesBaseURL from './functions-checkout/get-modules-base-url';
 import requestModule from './functions-checkout/request-to-module';
 import {
   sendError,
@@ -26,10 +27,14 @@ import createOrder from './functions-checkout/new-order';
 type Item = Exclude<OrderSet['items'], undefined>[number]
 
 export default async (req: Request, res: Response) => {
-  const host = req.hostname !== 'localhost' && req.hostname !== '127.0.0.1'
-    ? `https://${req.hostname}`
-    : 'http://127.0.0.1:5000/_api/modules';
-  const modulesBaseURL = `${host}${req.url.replace(/\/@?checkout[^/]*$/i, '')}`;
+  const modulesBaseURL = getModulesBaseURL(req.hostname, {
+    domain: config.get().settingsContent.domain,
+    projectId: process.env.GCLOUD_PROJECT || process.env.GOOGLE_CLOUD_PROJECT,
+    isEmulator: process.env.FUNCTIONS_EMULATOR === 'true',
+  });
+  if (!modulesBaseURL) {
+    return sendError(res, 500, 'CKT900', 'Store domain and project ID are not set');
+  }
 
   const validate = ajv.compile(checkoutSchema.params);
   req.body.client_ip = req.ip;
@@ -165,7 +170,7 @@ export default async (req: Request, res: Response) => {
   let subtotal = 0;
   newItems.forEach(
     (item: Item) => {
-      subtotal += ((item.final_price || item.price) * item.quantity);
+      subtotal += ((item.final_price ?? item.price) * item.quantity);
       if (orderBody.items) {
         const orderItem = { ...item };
         delete (orderItem as any).categories;

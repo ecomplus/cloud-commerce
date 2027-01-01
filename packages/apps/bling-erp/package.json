@@ -1,7 +1,7 @@
 {
   "name": "@cloudcommerce/app-bling-erp",
   "type": "module",
-  "version": "2.65.2",
+  "version": "2.65.4",
   "description": "e-com.plus Cloud Commerce app for Bling ERP",
   "main": "lib/bling-erp.js",
   "files": [
@@ -29,10 +29,10 @@
     "@cloudcommerce/api": "workspace:*",
     "@cloudcommerce/firebase": "workspace:*",
     "@ecomplus/utils": "1.5.0-rc.6",
-    "axios": "^1.21.1",
-    "firebase-admin": "^13.10.0",
-    "firebase-functions": "^7.4.0",
-    "image-size": "^2.1.0"
+    "axios": "^1.23.0",
+    "firebase-admin": "^14.7.0",
+    "firebase-functions": "^7.4.1",
+    "image-size": "^2.4.0"
   },
   "devDependencies": {
     "@cloudcommerce/types": "workspace:*",

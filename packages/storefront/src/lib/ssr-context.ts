@@ -10,6 +10,8 @@ import api from '@cloudcommerce/api';
 import { asyncLocalStorage as _als } from '../../config/astro/node-middleware.mjs';
 import _getConfig from '../../config/storefront.config.mjs';
 import { emitStorefrontInit } from '../init-emitter';
+import { escapeHTML } from '../helpers/inline-data';
+import { parsePreviewContents, withPreviewContents } from '../helpers/preview-content';
 import { termify } from '../helpers/sf-utils';
 
 export type StorefrontConfig = {
@@ -135,29 +137,9 @@ const loadRouteContext = async (
   global.__sfSession = sessions[sid];
   const startedAt = Date.now();
   let urlPath = url.pathname;
-  const isPreview = urlPath.startsWith('/~preview');
+  const isPreview = /^\/~preview(\/|$)/.test(urlPath);
   if (isPreview) {
     urlPath = urlPath.replace(/^\/~[^/]+\/?/, '/');
-    const getQueryContent = (filename: string) => {
-      const contentJson = url.searchParams.get(`content:${filename}`);
-      if (typeof contentJson === 'string') {
-        try {
-          const content = JSON.parse(contentJson);
-          return content;
-        } catch {
-          //
-        }
-      }
-      return null;
-    };
-    global.$storefrontCmsHandler = ({ filename, loadLocal }) => {
-      const content = getQueryContent(filename);
-      if (filename === 'settings') return content || loadLocal();
-      return new Promise((resolve) => {
-        if (content) resolve(content);
-        loadLocal().then(resolve);
-      });
-    };
   }
   const isHomepage = urlPath === '/';
   const isSearchPage = !isHomepage && (urlPath.startsWith('/s/') || urlPath === '/s');
@@ -168,8 +150,21 @@ const loadRouteContext = async (
       searchPageTerm = termify(decodeURIComponent(pathTerm));
     }
   }
-  const config = getConfig();
+  let config = getConfig();
   globalThis.$storefront.settings = config.settings;
+  let isCmsPreview = false;
+  if (isPreview) {
+    const previewContents = parsePreviewContents(url.searchParams, Astro.request.headers);
+    isCmsPreview = Object.keys(previewContents).length > 0;
+    config = withPreviewContents(config, previewContents);
+    // framed by the CMS only, and always in an opaque origin (no access to the CMS window)
+    Astro.response.headers.set(
+      'Content-Security-Policy',
+      import.meta.env.DEV ? "frame-ancestors 'self'" : "frame-ancestors 'self'; sandbox allow-scripts",
+    );
+    // draft content and the preview nonce are in the URL
+    Astro.response.headers.set('Referrer-Policy', 'no-referrer');
+  }
   let cmsContent: PageContent & { $filename?: `${string}/${string}` } | null = {
     sections: [],
   };
@@ -202,7 +197,7 @@ const loadRouteContext = async (
     } else if (slug.startsWith('_api/') || slug === '_analytics') {
       const err: any = new Error(`/${slug} route not implemented on SSR directly`);
       Astro.response.status = 501;
-      err.responseHTML = `<head></head><body>${err.message}</body>`;
+      err.responseHTML = `<head></head><body>${escapeHTML(err.message)}</body>`;
       throw err;
     } else {
       const prefetchingsIndex = apiPrefetchings.findIndex((pr) => pr === null);
@@ -307,7 +302,7 @@ const loadRouteContext = async (
     Astro.locals.assetsPrefix = '';
   }
   if (isPreview) {
-    setResponseCache(Astro, 0);
+    Astro.response.headers.set('Cache-Control', 'private, no-store');
   } else if (urlPath === '/~fallback') {
     setResponseCache(Astro, 3600, 86400);
   } else {
@@ -321,6 +316,16 @@ const loadRouteContext = async (
     Astro.response.headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
     Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     Astro.response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
+  } else if (!isPreview && /^\/admin(\/|$)/.test(urlPath)) {
+    // The CMS holds the editor session: no window handle from the storefront pages (same
+    // origin, custom code) reaches it; its own login popups, as a store own OAuth, keep
+    // their opener
+    Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  }
+  if (!isPreview && /^\/admin(\/|$)/.test(urlPath)) {
+    // and it is never framed
+    Astro.response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+    Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   }
   const routeContext = {
     // @ts-expect-error: lang fallback
@@ -334,6 +339,7 @@ const loadRouteContext = async (
     apiContext,
     apiState,
     isPreview,
+    isCmsPreview,
     sid,
     // Astro,
   };

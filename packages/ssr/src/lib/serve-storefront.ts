@@ -6,7 +6,6 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import config, { logger } from '@cloudcommerce/firebase/lib/config';
-import { minify as minifyHtml } from 'html-minifier';
 import { checkUserAgent, fetchAndCache } from './util/ssr-utils';
 import { sendAnalyticsEvents } from './analytics/send-analytics-events';
 
@@ -50,6 +49,11 @@ readFile(joinPath(baseDir, 'dist/server/static-builds.csv'), 'utf-8')
     }
   })
   .catch(logger.warn);
+
+const escapeHTML = (text: string) => text
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;');
 
 export default async (req: Request, res: Response) => {
   if (req.path.startsWith('/~partytown') || req.path.startsWith('/~reverse-proxy')) {
@@ -247,21 +251,14 @@ export default async (req: Request, res: Response) => {
   let sid: string | undefined;
   // @ts-ignore
   res.end = async function end(...args: any) {
-    let htmlMin: string | Buffer | undefined;
+    let htmlGzip: Buffer | undefined;
     if (!res.headersSent) {
       const [status, headers] = await waitingHeaders;
-      if (outputHtml !== null) {
+      // HTML is already compressed by Astro, gzip when accepted
+      if (outputHtml && req.acceptsEncodings('gzip')) {
         try {
-          if (req.acceptsEncodings('gzip')) {
-            htmlMin = gzipSync(outputHtml);
-            headers['content-encoding'] = 'gzip';
-          } else {
-            htmlMin = minifyHtml(outputHtml, {
-              collapseWhitespace: true,
-              removeComments: true,
-              removeAttributeQuotes: false,
-            });
-          }
+          htmlGzip = gzipSync(outputHtml);
+          headers['content-encoding'] = 'gzip';
         } catch {
           //
         }
@@ -273,7 +270,7 @@ export default async (req: Request, res: Response) => {
     }
     resolveHeadersSent?.(null);
     if (outputHtml !== null) {
-      _write.apply(res, [htmlMin || outputHtml, 'utf8']);
+      _write.apply(res, [htmlGzip || outputHtml, 'utf8']);
     }
     setTimeout(async () => {
       await Promise.all(writes);
@@ -349,10 +346,10 @@ export default async (req: Request, res: Response) => {
         .send('<html><head>'
           + '<meta http-equiv="refresh" content="0; '
             + `url=/~fallback?status=${status}&url=${encodeURIComponent(pathname)}"/>`
-          + `</head><body>${err.toString()}</body></html>`);
+          + `</head><body>${escapeHTML(err.toString())}</body></html>`);
     } else {
       setStatusAndCache(status, 'public, max-age=120, s-maxage=600')
-        .send(err.toString());
+        .send(escapeHTML(err.toString()));
     }
     resolveHeadersSent?.(null);
     resolveHeaders?.([status, res.getHeaders()]);

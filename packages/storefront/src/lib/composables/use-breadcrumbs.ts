@@ -10,6 +10,7 @@ import {
   categoriesList as getCategoriesList,
 } from '@ecomplus/utils';
 import useSharedData from '@@sf/composables/use-shared-data';
+import { toInlineJSON } from '../../helpers/inline-data';
 
 export type Props = Partial<SectionPreviewProps> & {
   apiDoc?: Partial<Products | Categories | Brands | Collections>;
@@ -66,7 +67,7 @@ const useBreadcrumbs = async (props: Props = {}) => {
   return {
     breadcrumbs,
     inlineJSONLd: domain
-      ? JSON.stringify({
+      ? toInlineJSON({
         '@context': 'https://schema.org',
         '@type': 'BreadcrumbList',
         itemListElement: [

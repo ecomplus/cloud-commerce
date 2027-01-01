@@ -3,7 +3,6 @@ import { logger } from '@cloudcommerce/firebase/lib/config';
 import api from '@cloudcommerce/api';
 import renderCatalog from './render-catalog';
 import renderSitemap from './render-sitemap';
-import proxyGithubApi from './proxy-github';
 
 const fetchProducts = async (page = 1) => {
   const limit = 300;
@@ -95,15 +94,6 @@ const serveFeeds = async (req: Request, res: Response) => {
     }
     res.set('Content-Type', 'application/xml; charset=UTF-8');
     res.set('Cache-Control', 'public, max-age=600, s-maxage=900');
-  } else if (!process.env.FEEDS_DISABLE_CORS) {
-    res.set('Access-Control-Allow-Origin', '*');
-    res.set('Access-Control-Allow-Methods', '*');
-    res.set('Access-Control-Max-Age', '600');
-    res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
-    if (req.method === 'OPTIONS') {
-      res.end();
-      return;
-    }
   }
   switch (req.path) {
     case '/sitemap-catalog.xml':
@@ -114,10 +104,6 @@ const serveFeeds = async (req: Request, res: Response) => {
       res.redirect(302, '/sitemap-catalog.xml');
       break;
     default:
-      if (req.path.includes('/repos/')) {
-        await proxyGithubApi(req, res);
-        break;
-      }
       if (req.path.endsWith('/catalog.xml')) {
         await renderCatalog(req, res, products);
         break;

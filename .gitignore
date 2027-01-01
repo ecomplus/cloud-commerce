@@ -1,3 +1,5 @@
+.dev.vars
+
 dist
 packages/*/lib
 packages/apps/*/lib
