@@ -1,4 +1,3 @@
-import { logger } from '@cloudcommerce/firebase/lib/config';
 import axios from 'axios';
 import OAuth2AdminBraspag from '../admin/get-auth.mjs';
 import requestWithRetry, { TOKEN_TIMEOUT } from '../request-with-retry.mjs';
@@ -25,8 +24,6 @@ const createAccessToken = async (isSandbox) => {
  * new one (the OAuth token behind it stays cached on `admin/get-auth.mjs`).
  */
 export default function getAccessToken(isSandbox = false) {
-  const { BRASPAG_CLIENT_ID: clientId } = process.env;
-  logger.debug(`> Braspag SOP ${clientId} ${isSandbox ? 'SandBox' : ''}`);
   this.preparing = createAccessToken(isSandbox).then((accessToken) => {
     this.accessToken = accessToken;
     return this;
