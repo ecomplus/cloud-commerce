@@ -162,6 +162,8 @@ const loadRouteContext = async (
       'Content-Security-Policy',
       import.meta.env.DEV ? "frame-ancestors 'self'" : "frame-ancestors 'self'; sandbox allow-scripts",
     );
+    // draft content and the preview nonce are in the URL
+    Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   }
   let cmsContent: PageContent & { $filename?: `${string}/${string}` } | null = {
     sections: [],
@@ -314,15 +316,16 @@ const loadRouteContext = async (
     Astro.response.headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
     Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     Astro.response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
-  } else if (/^\/admin(\/|$)/.test(urlPath)) {
+  } else if (!isPreview && /^\/admin(\/|$)/.test(urlPath)) {
     // The CMS holds the editor session: no window handle from the storefront pages (same
     // origin, custom code) reaches it; its own login popups, as a store own OAuth, keep
     // their opener
     Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   }
-  if (/^\/admin(\/|$)/.test(urlPath)) {
+  if (!isPreview && /^\/admin(\/|$)/.test(urlPath)) {
     // and it is never framed
     Astro.response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+    Astro.response.headers.set('Referrer-Policy', 'no-referrer');
   }
   const routeContext = {
     // @ts-expect-error: lang fallback

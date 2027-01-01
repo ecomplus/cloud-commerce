@@ -50,6 +50,7 @@ const isCmsRoute = (route: unknown): route is string => typeof route === 'string
 // history and the page session before anything else uses it; taken only in the tab that
 // started the login, never from a link someone else sent
 let cmsLoginCode: string | null = null;
+let isLoginRefused = false;
 if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
   let route: string | null = null;
   try {
@@ -58,6 +59,8 @@ if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
     if (startedAt > 0 && Date.now() - startedAt < 15 * 60 * 1000) {
       cmsLoginCode = window.location.hash.slice(10);
       route = window.sessionStorage.getItem(returnRouteKey);
+    } else {
+      isLoginRefused = true;
     }
     window.sessionStorage.removeItem(pendingLoginKey);
     window.sessionStorage.removeItem(returnRouteKey);
@@ -111,22 +114,29 @@ const clearCmsSession = (revoke: boolean) => {
   isCmsSessionUsed = false;
 };
 
+// Only for the platform backend (ecomplus.app session): a store backend with its own OAuth
+// keeps Decap CMS default storage
+let isMemoryUser = true;
+let removeStoredUser = () => {};
+
 if (isCmsPage) {
   const { getItem, setItem, removeItem } = Storage.prototype;
-  try {
-    // a session stored by an older version of this page
-    const storedUser = getItem.call(window.localStorage, decapUserKey);
-    if (storedUser !== null) {
-      removeItem.call(window.localStorage, decapUserKey);
-      const { token } = JSON.parse(storedUser);
-      if (typeof token === 'string') revokeCmsSession(token);
+  removeStoredUser = () => {
+    try {
+      // a session stored by an older version of this page
+      const storedUser = getItem.call(window.localStorage, decapUserKey);
+      if (storedUser !== null) {
+        removeItem.call(window.localStorage, decapUserKey);
+        const { token } = JSON.parse(storedUser);
+        if (typeof token === 'string') revokeCmsSession(token);
+      }
+    } catch {
+      // nothing stored
     }
-  } catch {
-    // nothing stored
-  }
+  };
   // Decap CMS keeps its user through localStorage get/set/removeItem only
   const isUserKey = (storage: Storage, key: unknown) => {
-    return key === decapUserKey && storage === window.localStorage;
+    return isMemoryUser && key === decapUserKey && storage === window.localStorage;
   };
   Storage.prototype.getItem = function getItemCms(this: Storage, key: string) {
     if (isUserKey(this, key)) return cmsUser;
@@ -144,7 +154,12 @@ if (isCmsPage) {
   // Decap CMS logout: also end the session on ecomplus.app
   Storage.prototype.removeItem = function removeItemCms(this: Storage, key: string) {
     if (isUserKey(this, key)) {
-      clearCmsSession(true);
+      if (isCmsSessionUsed) {
+        clearCmsSession(true);
+      } else {
+        // restoring it failed (a network error): "Login with GitHub" reuses the session
+        cmsUser = null;
+      }
       return;
     }
     removeItem.call(this, key);
@@ -227,9 +242,11 @@ const exchangingCode = cmsLoginCode
     body: JSON.stringify({ store_id: window.ECOM_STORE_ID, code: cmsLoginCode }),
   })
     .then(async (res) => {
-      if (!res.ok) return;
-      const data = await res.json();
-      if (typeof data.token !== 'string' || !data.token.startsWith('ecms_')) return;
+      const data = res.ok ? await res.json() : null;
+      if (typeof data?.token !== 'string' || !data.token.startsWith('ecms_')) {
+        isLoginRefused = true;
+        return;
+      }
       cmsToken = data.token;
       // restored by the CMS on init, as after its own login
       cmsUser = JSON.stringify({
@@ -248,6 +265,7 @@ const exchangingCode = cmsLoginCode
     })
     .catch((err) => {
       // the CMS still opens, on its login screen
+      isLoginRefused = true;
       console.error(err);
     })
   : null;
@@ -277,11 +295,21 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     return;
   }
   await exchangingCode;
-  // A backend with its own `base_url` (own OAuth) is kept as configured, and never gets
-  // the ecomplus.app session
-  if (cmsConfig.backend?.base_url) {
+  // A store backend of its own (own OAuth `base_url`, another backend or API) is kept as
+  // configured, and never gets the ecomplus.app session
+  const customBackend = cmsConfig.backend || {};
+  if (
+    customBackend.base_url
+    || (customBackend.name && customBackend.name !== 'github')
+    || (customBackend.api_root && !String(customBackend.api_root).startsWith('https://ecomplus.app/'))
+  ) {
     clearCmsSession(true);
+    isMemoryUser = false;
   } else {
+    removeStoredUser();
+    if (isLoginRefused) {
+      showCmsNotice('O login não foi concluído ou expirou.', true);
+    }
     const {
       repo,
       branch,
@@ -327,7 +355,10 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
         if (fromStoreId !== `${ECOM_STORE_ID}`) {
           showCmsNotice('O domínio configurado para a loja (domain, em settings.json) abre'
             + ' outra loja: corrija a configuração para entrar no CMS.');
-        } else if (location.hostname === getStoreDomain() && startCmsLogin()) {
+        } else if (location.hostname !== getStoreDomain()) {
+          showCmsNotice('O domínio configurado para a loja (domain, em settings.json)'
+            + ' redireciona para outro endereço: corrija a configuração para entrar no CMS.');
+        } else if (startCmsLogin()) {
           return;
         }
       }
