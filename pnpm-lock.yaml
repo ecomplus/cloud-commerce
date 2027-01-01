@@ -1328,7 +1328,7 @@ importers:
         version: 0.0.1(astro@4.16.19(@types/node@26.6.12)(rollup@4.52.5)(sass@1.85.0)(typescript@5.9.3))
       chroma-js:
         specifier: ^3.3.0
-        version: 3.3.0
+        version: 3.3.1
       dotenv:
         specifier: ^18.0.10
         version: 18.0.10
@@ -3906,8 +3906,8 @@ packages:
     resolution: {integrity: sha512-TQMmc3w+5AxjpL8iIiwebF73dRDF4fBIieAqGn9RGCWaEVwQ6Fb2cGe31Yns0RRIzii5goJ1Y7xbMwo1TxMplw==}
     engines: {node: '>= 20.19.0'}
 
-  chroma-js@3.3.0:
-    resolution: {integrity: sha512-afEEP0zHO4dxwrqTllKSFWs83+u+htEsmyvSe8IPjKjrfy3qmNk+vpWAdpbA2fJa14LTgkGyemC74J6v3HSUZA==}
+  chroma-js@3.3.1:
+    resolution: {integrity: sha512-OzGdylIgK3a5XZHrWxpajE9AbyclNjz0Uo5sT6z+RD5e5vGwyvohhFV/ddU+v41cEGxc4kcN5AyV0R6lYdz6MA==}
 
   ci-info@4.1.0:
     resolution: {integrity: sha512-HutrvTNsF48wnxkzERIXOe5/mlcfFcbfCmwcg6CJnizbSue78AbDt+1cgl26zwn61WFxhcPykPfZrbqjGmBb4A==}
@@ -10585,7 +10585,7 @@ snapshots:
     dependencies:
       readdirp: 5.0.0
 
-  chroma-js@3.3.0: {}
+  chroma-js@3.3.1: {}
 
   ci-info@4.1.0: {}
 
