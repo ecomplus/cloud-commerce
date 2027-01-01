@@ -27,7 +27,6 @@ const {
   domain,
   primaryColor,
   settings,
-  isPreview,
   isCmsPreview,
   getContent,
 } = Astro.locals.routeContext;
@@ -246,9 +245,10 @@ if (
   inlineJSONLdOffer = toInlineJSON(productJSONLd);
 }
 const generator = `e-com.plus @cloudcommerce/storefront, ${Astro.generator}`;
-// The CMS preview runs in an opaque origin (sandboxed), without Web Storage or cookies:
-// page memory instead, so the storefront scripts keep working there
-const previewStorageShim = 'try{(function(){var mem=function(){var d=Object.create(null);'
+// The CMS preview runs in an opaque origin (sandboxed), also after following a link there,
+// without Web Storage or cookies: page memory instead, so the storefront scripts keep
+// working; nothing changes where storage is available
+const storageFallback = 'try{(function(){var mem=function(){var d=Object.create(null);'
   + 'return{get length(){return Object.keys(d).length},'
   + 'key:function(i){var k=Object.keys(d)[i];return k===undefined?null:k},'
   + 'getItem:function(k){k=String(k);return k in d?d[k]:null},'
@@ -261,7 +261,7 @@ const previewStorageShim = 'try{(function(){var mem=function(){var d=Object.crea
 ---
 
 <meta charset="UTF-8">
-{isPreview && <script is:inline set:html={previewStorageShim} />}
+<script is:inline set:html={storageFallback} />
 <meta name="viewport" content="width=device-width">
 <meta name="theme-color" content={primaryColor}>
 <link rel="icon" type="image/png" href={favicon} sizes="32x32" />

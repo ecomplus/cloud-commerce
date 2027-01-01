@@ -71,6 +71,13 @@ if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
   );
   const { $storefront } = window as any;
   if ($storefront?.url) $storefront.url = new URL(window.location.href);
+} else if (isCmsPage && !window.opener) {
+  try {
+    // a login left unfinished here is not taken later
+    window.sessionStorage.removeItem(pendingLoginKey);
+  } catch {
+    //
+  }
 }
 
 // The CMS session lives in this page memory only: never in the origin storage, which the
@@ -182,8 +189,8 @@ const startCmsLogin = () => {
   const domain = getStoreDomain();
   if (domain && window.location.hostname !== domain) {
     // on another host serving this page: sign in from the store domain, same CMS route
-    window.location.href = `https://${domain}/admin/?cms_login=1${route}`;
-    return;
+    window.location.href = `https://${domain}/admin/?cms_login=${window.ECOM_STORE_ID}${route}`;
+    return true;
   }
   try {
     // each attempt replaces the previous one
@@ -196,12 +203,13 @@ const startCmsLogin = () => {
   } catch {
     showCmsNotice('Não foi possível iniciar o login: este navegador bloqueou o'
       + ' armazenamento da sessão. Libere o armazenamento do site e tente de novo.');
-    return;
+    return false;
   }
   const url = new URL(cmsAuthBaseUrl);
   url.searchParams.set('store_id', `${window.ECOM_STORE_ID}`);
   url.searchParams.set('redirect', `${window.location.origin}/admin/`);
   window.location.href = url.toString();
+  return true;
 };
 
 const showCmsSessionExpired = () => {
@@ -230,7 +238,10 @@ const exchangingCode = cmsLoginCode
       });
       const expiresIn = Date.parse(data.expires_at) - Date.now();
       if (expiresIn > 0) {
-        cmsExpiryTimer = setTimeout(showCmsSessionExpired, expiresIn);
+        // only a notice: the local clock may be off, the session error clears it
+        cmsExpiryTimer = setTimeout(() => {
+          showCmsNotice('Sua sessão no CMS expirou.', true);
+        }, expiresIn);
       }
     })
     .catch((err) => {
@@ -306,12 +317,15 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     }
     if (!cmsToken && !window.opener) {
       const url = new URL(location.href);
-      if (url.searchParams.get('cms_login') === '1') {
-        // login started on another host, once
+      const fromStoreId = url.searchParams.get('cms_login');
+      if (fromStoreId) {
+        // login started on another host, once, for this same store
         url.searchParams.delete('cms_login');
         window.history.replaceState(window.history.state, document.title, url.toString());
-        if (location.hostname === getStoreDomain()) {
-          startCmsLogin();
+        if (fromStoreId !== `${ECOM_STORE_ID}`) {
+          showCmsNotice('O domínio configurado para a loja (domain, em settings.json) abre'
+            + ' outra loja: corrija a configuração para entrar no CMS.');
+        } else if (location.hostname === getStoreDomain() && startCmsLogin()) {
           return;
         }
       }
@@ -382,7 +396,8 @@ if (!import.meta.env.SSR) {
       });
     });
     const startCms = async () => {
-      await Promise.all(promises);
+      // the catalog only fills CMS options: it never keeps the CMS closed
+      await Promise.allSettled(promises);
       authAndInitCms(storeData);
     };
     if (isCmsPage) {
@@ -394,6 +409,10 @@ if (!import.meta.env.SSR) {
         cmsScript.integrity = decapIntegrity;
         cmsScript.crossOrigin = 'anonymous';
         cmsScript.onload = startCms;
+        cmsScript.onerror = () => {
+          showCmsNotice('Não foi possível carregar o CMS. Confira a conexão e recarregue a'
+            + ' página.');
+        };
         document.body.appendChild(cmsScript);
       }
     } else {

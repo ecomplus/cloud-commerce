@@ -54,11 +54,18 @@ export const createPreviewComponent = ({ createClass, h }: {
   const isLocal = host.includes('localhost') || host.includes('127.0.0.1');
   const previewUrl = ref<URL | null>(null);
   const dataRef = shallowRef<Record<string, any>>({});
+  // Known only by the /~preview/ pages this pane loads, not by a page the (sandboxed)
+  // preview frame reaches through a link
+  const previewNonce = Array.from(
+    window.crypto.getRandomValues(new Uint8Array(16)),
+    (byte) => byte.toString(16).padStart(2, '0'),
+  ).join('');
   const setPreviewUrl = useDebounceFn((
     slug: string,
     contents: { filename: string, data: Record<string, any> }[],
   ) => {
     const newUrl = new URL(`http${isLocal ? '' : 's'}://${host}/~preview/${slug}`);
+    newUrl.searchParams.set('cms_nonce', previewNonce);
     contents.forEach(({ filename, data: _data }) => {
       newUrl.searchParams.append(`content:${filename}`, JSON.stringify(_data));
     });
@@ -80,8 +87,9 @@ export const createPreviewComponent = ({ createClass, h }: {
             const iframe = document.createElement('iframe');
             iframe.id = previewIframeId;
             // Opaque origin: the preview page scripts (content HTML, embeds) never reach the
-            // CMS window and its session, also after following a link
-            iframe.setAttribute('sandbox', 'allow-scripts');
+            // CMS window and its session, also after following a link (local dev has no
+            // session, and its module server refuses opaque origins)
+            if (!isLocal) iframe.setAttribute('sandbox', 'allow-scripts');
             iframe.setAttribute('border', '0');
             iframe.width = '100%';
             iframe.height = '100%';
@@ -110,7 +118,12 @@ export const createPreviewComponent = ({ createClass, h }: {
       const previewWindow = previewIframe.contentWindow;
       const liveFields: Array<[field: string, subfield?: string | number]> = [];
       paneWindow.addEventListener('message', (ev) => {
-        if (ev.data.type === 'open' && ev.data.filename === filename) {
+        if (
+          ev.source === previewWindow
+          && ev.data?.type === 'open'
+          && ev.data.nonce === previewNonce
+          && ev.data.filename === filename
+        ) {
           if (ev.data.field) {
             liveFields.push([ev.data.field, ev.data.subfield]);
           }

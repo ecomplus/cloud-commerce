@@ -39,6 +39,7 @@ export function useCmsPreview<
       field,
       subfield,
       id,
+      nonce: new URLSearchParams(window.location.search).get('cms_nonce'),
     };
     window.parent.postMessage(openMessage, window.location.origin);
     window.addEventListener('message', (event) => {

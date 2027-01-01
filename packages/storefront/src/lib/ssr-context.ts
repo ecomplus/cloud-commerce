@@ -160,7 +160,7 @@ const loadRouteContext = async (
     // framed by the CMS only, and always in an opaque origin (no access to the CMS window)
     Astro.response.headers.set(
       'Content-Security-Policy',
-      "frame-ancestors 'self'; sandbox allow-scripts",
+      import.meta.env.DEV ? "frame-ancestors 'self'" : "frame-ancestors 'self'; sandbox allow-scripts",
     );
   }
   let cmsContent: PageContent & { $filename?: `${string}/${string}` } | null = {
