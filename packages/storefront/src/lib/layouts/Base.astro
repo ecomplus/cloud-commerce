@@ -9,22 +9,9 @@ const isCms = /^\/admin(\/|$)/.test(Astro.url.pathname);
 const { customCode } = isCms ? { customCode: null } : await getContent('layout');
 const htmlHead = isPreview ? null : customCode?.htmlHead;
 const htmlBody = isPreview ? null : customCode?.htmlBody;
-// The CMS preview runs in an opaque origin (sandboxed), without Web Storage or cookies:
-// page memory instead, so the storefront scripts keep working there
-const previewStorageShim = 'try{(function(){var mem=function(){var d=Object.create(null);'
-  + 'return{get length(){return Object.keys(d).length},'
-  + 'key:function(i){var k=Object.keys(d)[i];return k===undefined?null:k},'
-  + 'getItem:function(k){k=String(k);return k in d?d[k]:null},'
-  + 'setItem:function(k,v){d[String(k)]=String(v)},'
-  + 'removeItem:function(k){delete d[String(k)]},clear:function(){d=Object.create(null)}}};'
-  + '["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){'
-  + 'Object.defineProperty(window,n,{value:mem(),configurable:true})}});'
-  + 'try{document.cookie}catch(e){Object.defineProperty(document,"cookie",'
-  + '{get:function(){return""},set:function(){},configurable:true})}})()}catch(e){}';
 ---
 
 <Head>
-  {isPreview && <script is:inline set:html={previewStorageShim} />}
   <slot name="base-head" />
   {customCode?.css && <style>{customCode.css}</style>}
   {htmlHead && <Fragment set:html={htmlHead} />}

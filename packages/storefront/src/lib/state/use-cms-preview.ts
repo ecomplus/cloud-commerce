@@ -42,13 +42,8 @@ export function useCmsPreview<
     };
     window.parent.postMessage(openMessage, window.location.origin);
     window.addEventListener('message', (event) => {
-      if (
-        event.source !== window.parent
-        || event.origin !== window.location.origin
-        || event.data?.id !== id
-      ) {
-        return;
-      }
+      // sent by the CMS window (store origin), this preview runs in an opaque origin
+      if (event.origin !== window.location.origin || event.data?.id !== id) return;
       if (!event.data.data) {
         console.log('Unexpected CMS preview message', event.data);
         return;

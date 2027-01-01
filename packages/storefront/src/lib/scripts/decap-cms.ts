@@ -53,7 +53,9 @@ let cmsLoginCode: string | null = null;
 if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
   let route: string | null = null;
   try {
-    if (window.sessionStorage.getItem(pendingLoginKey) === '1') {
+    // login started here in the last 15 minutes
+    const startedAt = Number(window.sessionStorage.getItem(pendingLoginKey));
+    if (startedAt > 0 && Date.now() - startedAt < 15 * 60 * 1000) {
       cmsLoginCode = window.location.hash.slice(10);
       route = window.sessionStorage.getItem(returnRouteKey);
     }
@@ -77,7 +79,7 @@ let cmsUser: string | null = null;
 let cmsToken: string | null = null;
 let cmsExpiryTimer: ReturnType<typeof setTimeout> | undefined;
 // Decap CMS also drops its user when restoring it fails (a network error): the session is
-// revoked only on a logout after it was used
+// revoked only on a logout after Decap CMS signed in with it
 let isCmsSessionUsed = false;
 
 const revokeCmsSession = (token: string | null) => {
@@ -125,7 +127,9 @@ if (isCmsPage) {
   };
   Storage.prototype.setItem = function setItemCms(this: Storage, key: string, value: string) {
     if (isUserKey(this, key)) {
+      // stored by Decap CMS once signed in
       cmsUser = String(value);
+      isCmsSessionUsed = true;
       return;
     }
     setItem.call(this, key, value);
@@ -148,6 +152,31 @@ const getStoreDomain = () => {
     : null;
 };
 
+const showCmsNotice = (text: string, withLoginLink?: boolean) => {
+  document.getElementById('cms-login-notice')?.remove();
+  const box = document.createElement('div');
+  box.id = 'cms-login-notice';
+  box.setAttribute('role', 'alert');
+  box.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:24px;'
+    + 'transform:translateX(-50%);max-width:90vw;padding:12px 16px;border-radius:6px;'
+    + 'background:#1f2328;color:#fff;font:14px/1.5 system-ui,sans-serif;'
+    + 'box-shadow:0 4px 16px rgba(0,0,0,.3)';
+  box.textContent = `${text} `;
+  if (withLoginLink) {
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = 'Entrar de novo com o GitHub';
+    link.style.cssText = 'color:#8cc4ff;font-weight:600';
+    link.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      // eslint-disable-next-line no-use-before-define
+      startCmsLogin();
+    });
+    box.appendChild(link);
+  }
+  document.body.appendChild(box);
+};
+
 const startCmsLogin = () => {
   const route = isCmsRoute(window.location.hash) ? window.location.hash : '';
   const domain = getStoreDomain();
@@ -157,10 +186,17 @@ const startCmsLogin = () => {
     return;
   }
   try {
-    window.sessionStorage.setItem(pendingLoginKey, '1');
-    if (route) window.sessionStorage.setItem(returnRouteKey, route);
+    // each attempt replaces the previous one
+    window.sessionStorage.setItem(pendingLoginKey, `${Date.now()}`);
+    if (route) {
+      window.sessionStorage.setItem(returnRouteKey, route);
+    } else {
+      window.sessionStorage.removeItem(returnRouteKey);
+    }
   } catch {
-    // back to the CMS home
+    showCmsNotice('Não foi possível iniciar o login: este navegador bloqueou o'
+      + ' armazenamento da sessão. Libere o armazenamento do site e tente de novo.');
+    return;
   }
   const url = new URL(cmsAuthBaseUrl);
   url.searchParams.set('store_id', `${window.ECOM_STORE_ID}`);
@@ -168,37 +204,9 @@ const startCmsLogin = () => {
   window.location.href = url.toString();
 };
 
-if (isCmsPage && !cmsLoginCode && !window.opener) {
-  const url = new URL(window.location.href);
-  if (url.searchParams.get('cms_login') === '1') {
-    // login started on another host, once
-    url.searchParams.delete('cms_login');
-    window.history.replaceState(window.history.state, document.title, url.toString());
-    if (window.location.hostname === getStoreDomain()) startCmsLogin();
-  }
-}
-
 const showCmsSessionExpired = () => {
   clearCmsSession(false);
-  if (document.getElementById('cms-session-expired')) return;
-  const box = document.createElement('div');
-  box.id = 'cms-session-expired';
-  box.setAttribute('role', 'alert');
-  box.style.cssText = 'position:fixed;z-index:99999;left:50%;bottom:24px;'
-    + 'transform:translateX(-50%);max-width:90vw;padding:12px 16px;border-radius:6px;'
-    + 'background:#1f2328;color:#fff;font:14px/1.5 system-ui,sans-serif;'
-    + 'box-shadow:0 4px 16px rgba(0,0,0,.3)';
-  box.textContent = 'Sua sessão no CMS expirou. ';
-  const link = document.createElement('a');
-  link.href = '#';
-  link.textContent = 'Entrar de novo com o GitHub';
-  link.style.cssText = 'color:#8cc4ff;font-weight:600';
-  link.addEventListener('click', (ev) => {
-    ev.preventDefault();
-    startCmsLogin();
-  });
-  box.appendChild(link);
-  document.body.appendChild(box);
+  showCmsNotice('Sua sessão no CMS expirou.', true);
 };
 
 // Started at once, while Decap CMS downloads
@@ -296,6 +304,18 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     if (cmsConfig.publish_mode === undefined) {
       cmsConfig.publish_mode = 'editorial_workflow';
     }
+    if (!cmsToken && !window.opener) {
+      const url = new URL(location.href);
+      if (url.searchParams.get('cms_login') === '1') {
+        // login started on another host, once
+        url.searchParams.delete('cms_login');
+        window.history.replaceState(window.history.state, document.title, url.toString());
+        if (location.hostname === getStoreDomain()) {
+          startCmsLogin();
+          return;
+        }
+      }
+    }
     // An expired or revoked session (error 1010 from ecomplus.app): sign in again, without
     // losing the page
     const { fetch: _fetch } = window;
@@ -307,9 +327,7 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
         else if (input instanceof URL) url = input.href;
         else if (input instanceof Request) url = input.url;
         if (url.startsWith(`${apiRoot}/`)) {
-          if (res.ok) {
-            isCmsSessionUsed = true;
-          } else if (res.status === 401) {
+          if (res.status === 401) {
             res.clone().json()
               .then((body) => {
                 if (body?.error_code === 1010) showCmsSessionExpired();
