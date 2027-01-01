@@ -79,6 +79,9 @@ export const createPreviewComponent = ({ createClass, h }: {
           if (node && !(this as any).iframeCreated) {
             const iframe = document.createElement('iframe');
             iframe.id = previewIframeId;
+            // Opaque origin: the preview page scripts (content HTML, embeds) never reach the
+            // CMS window and its session, also after following a link
+            iframe.setAttribute('sandbox', 'allow-scripts');
             iframe.setAttribute('border', '0');
             iframe.width = '100%';
             iframe.height = '100%';
@@ -105,27 +108,17 @@ export const createPreviewComponent = ({ createClass, h }: {
       const previewIframe = paneWindow.document
         .getElementById(previewIframeId) as HTMLIFrameElement;
       const previewWindow = previewIframe.contentWindow;
-      // The preview only shows /~preview/ pages, never a storefront page reached by a link
-      previewIframe.addEventListener('load', () => {
-        try {
-          const path = previewIframe.contentWindow?.location.pathname;
-          if (path && path !== 'blank' && !/^\/~preview(\/|$)/.test(path)) {
-            previewIframe.src = 'about:blank';
-          }
-        } catch {
-          previewIframe.src = 'about:blank';
-        }
-      });
       const liveFields: Array<[field: string, subfield?: string | number]> = [];
       paneWindow.addEventListener('message', (ev) => {
         if (ev.data.type === 'open' && ev.data.filename === filename) {
           if (ev.data.field) {
             liveFields.push([ev.data.field, ev.data.subfield]);
           }
+          // draft content only, to the sandboxed (opaque origin) preview
           previewWindow?.postMessage(({
             id: ev.data.id,
             data: dataRef.value,
-          }));
+          }), '*');
         }
       });
       const updateUrl = () => setPreviewUrl(slug, [{

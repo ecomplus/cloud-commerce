@@ -37,6 +37,7 @@ const decapVersion = '3.20.0';
 const decapIntegrity = 'sha384-HwuwUUFG7xQ+KVx/w3JXTR0f8lFB70dK+z1dLpZcbwrE2d8r6b18AxDgX4iuUl12';
 const decapUserKey = 'decap-cms-user';
 const returnRouteKey = 'cms-return-route';
+const pendingLoginKey = 'cms-login-pending';
 
 const isCmsPage = !import.meta.env.SSR
   && /^\/admin(\/|$)/.test(window.location.pathname);
@@ -46,16 +47,20 @@ const isCmsRoute = (route: unknown): route is string => typeof route === 'string
   && /^#\/[\w\-./~%:@!$&'()*+,;=?]*$/.test(route);
 
 // Single use code of the GitHub login (2 minutes), read and removed from the URL, the
-// history and the page session before anything else uses it
+// history and the page session before anything else uses it; taken only in the tab that
+// started the login, never from a link someone else sent
 let cmsLoginCode: string | null = null;
 if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
-  cmsLoginCode = window.location.hash.slice(10);
   let route: string | null = null;
   try {
-    route = window.sessionStorage.getItem(returnRouteKey);
+    if (window.sessionStorage.getItem(pendingLoginKey) === '1') {
+      cmsLoginCode = window.location.hash.slice(10);
+      route = window.sessionStorage.getItem(returnRouteKey);
+    }
+    window.sessionStorage.removeItem(pendingLoginKey);
     window.sessionStorage.removeItem(returnRouteKey);
   } catch {
-    // no route to restore
+    // no login started here
   }
   window.history.replaceState(
     window.history.state,
@@ -71,6 +76,9 @@ if (isCmsPage && window.location.hash.startsWith('#cms_code=')) {
 let cmsUser: string | null = null;
 let cmsToken: string | null = null;
 let cmsExpiryTimer: ReturnType<typeof setTimeout> | undefined;
+// Decap CMS also drops its user when restoring it fails (a network error): the session is
+// revoked only on a logout after it was used
+let isCmsSessionUsed = false;
 
 const revokeCmsSession = (token: string | null) => {
   if (!token || !token.startsWith('ecms_')) return;
@@ -81,6 +89,7 @@ const revokeCmsSession = (token: string | null) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({ store_id: window.ECOM_STORE_ID }),
+    keepalive: true,
   }).catch(() => null);
 };
 
@@ -89,7 +98,8 @@ const clearCmsSession = (revoke: boolean) => {
   cmsUser = null;
   cmsToken = null;
   clearTimeout(cmsExpiryTimer);
-  if (revoke) revokeCmsSession(token);
+  if (revoke && isCmsSessionUsed) revokeCmsSession(token);
+  isCmsSessionUsed = false;
 };
 
 if (isCmsPage) {
@@ -130,28 +140,43 @@ if (isCmsPage) {
   };
 }
 
-const getCmsLoginUrl = () => {
-  // GitHub login returns only to the store domain, from any host serving this page
+// GitHub login returns only to the store domain
+const getStoreDomain = () => {
   const { domain } = (window as any).$storefront?.settings || {};
-  const origin = typeof domain === 'string' && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domain)
-    ? `https://${domain.toLowerCase()}`
-    : window.location.origin;
-  const url = new URL(cmsAuthBaseUrl);
-  url.searchParams.set('store_id', `${window.ECOM_STORE_ID}`);
-  url.searchParams.set('redirect', `${origin}/admin/`);
-  return url.toString();
+  return typeof domain === 'string' && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(domain)
+    ? domain.toLowerCase()
+    : null;
 };
 
 const startCmsLogin = () => {
-  if (isCmsRoute(window.location.hash)) {
-    try {
-      window.sessionStorage.setItem(returnRouteKey, window.location.hash);
-    } catch {
-      // back to the CMS home
-    }
+  const route = isCmsRoute(window.location.hash) ? window.location.hash : '';
+  const domain = getStoreDomain();
+  if (domain && window.location.hostname !== domain) {
+    // on another host serving this page: sign in from the store domain, same CMS route
+    window.location.href = `https://${domain}/admin/?cms_login=1${route}`;
+    return;
   }
-  window.location.href = getCmsLoginUrl();
+  try {
+    window.sessionStorage.setItem(pendingLoginKey, '1');
+    if (route) window.sessionStorage.setItem(returnRouteKey, route);
+  } catch {
+    // back to the CMS home
+  }
+  const url = new URL(cmsAuthBaseUrl);
+  url.searchParams.set('store_id', `${window.ECOM_STORE_ID}`);
+  url.searchParams.set('redirect', `${window.location.origin}/admin/`);
+  window.location.href = url.toString();
 };
+
+if (isCmsPage && !cmsLoginCode && !window.opener) {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('cms_login') === '1') {
+    // login started on another host, once
+    url.searchParams.delete('cms_login');
+    window.history.replaceState(window.history.state, document.title, url.toString());
+    if (window.location.hostname === getStoreDomain()) startCmsLogin();
+  }
+}
 
 const showCmsSessionExpired = () => {
   clearCmsSession(false);
@@ -247,8 +272,7 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     const apiRoot = `https://ecomplus.app/api/${ECOM_STORE_ID}/git/github`;
     cmsConfig.backend = {
       repo: repo || GIT_REPO || '_owner/_name',
-      // the repository default branch when not set
-      ...(branch ? { branch } : {}),
+      branch: branch || 'main',
       squash_merges: squashMerges !== undefined ? squashMerges : true,
       commit_messages: {
         create: 'Create {{collection}} “{{slug}}”',
@@ -272,16 +296,27 @@ const authAndInitCms = async (storeData: CmsStoreData) => {
     if (cmsConfig.publish_mode === undefined) {
       cmsConfig.publish_mode = 'editorial_workflow';
     }
-    // An expired or revoked session: sign in again, without losing the page
+    // An expired or revoked session (error 1010 from ecomplus.app): sign in again, without
+    // losing the page
     const { fetch: _fetch } = window;
     window.fetch = async (input, init) => {
       const res = await _fetch(input, init);
-      if (res.status === 401 && cmsToken) {
+      if (cmsToken) {
         let url = '';
         if (typeof input === 'string') url = input;
         else if (input instanceof URL) url = input.href;
         else if (input instanceof Request) url = input.url;
-        if (url.startsWith(`${apiRoot}/`)) showCmsSessionExpired();
+        if (url.startsWith(`${apiRoot}/`)) {
+          if (res.ok) {
+            isCmsSessionUsed = true;
+          } else if (res.status === 401) {
+            res.clone().json()
+              .then((body) => {
+                if (body?.error_code === 1010) showCmsSessionExpired();
+              })
+              .catch(() => null);
+          }
+        }
       }
       return res;
     };

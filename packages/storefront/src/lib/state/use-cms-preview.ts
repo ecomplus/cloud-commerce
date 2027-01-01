@@ -42,7 +42,13 @@ export function useCmsPreview<
     };
     window.parent.postMessage(openMessage, window.location.origin);
     window.addEventListener('message', (event) => {
-      if (event.origin !== window.location.origin || event.data.id !== id) return;
+      if (
+        event.source !== window.parent
+        || event.origin !== window.location.origin
+        || event.data?.id !== id
+      ) {
+        return;
+      }
       if (!event.data.data) {
         console.log('Unexpected CMS preview message', event.data);
         return;

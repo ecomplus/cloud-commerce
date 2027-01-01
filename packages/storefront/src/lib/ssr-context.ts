@@ -137,7 +137,7 @@ const loadRouteContext = async (
   global.__sfSession = sessions[sid];
   const startedAt = Date.now();
   let urlPath = url.pathname;
-  const isPreview = urlPath.startsWith('/~preview');
+  const isPreview = /^\/~preview(\/|$)/.test(urlPath);
   if (isPreview) {
     urlPath = urlPath.replace(/^\/~[^/]+\/?/, '/');
   }
@@ -157,7 +157,11 @@ const loadRouteContext = async (
     const previewContents = parsePreviewContents(url.searchParams, Astro.request.headers);
     isCmsPreview = Object.keys(previewContents).length > 0;
     config = withPreviewContents(config, previewContents);
-    Astro.response.headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+    // framed by the CMS only, and always in an opaque origin (no access to the CMS window)
+    Astro.response.headers.set(
+      'Content-Security-Policy',
+      "frame-ancestors 'self'; sandbox allow-scripts",
+    );
   }
   let cmsContent: PageContent & { $filename?: `${string}/${string}` } | null = {
     sections: [],
@@ -311,9 +315,13 @@ const loadRouteContext = async (
     Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
     Astro.response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin');
   } else if (/^\/admin(\/|$)/.test(urlPath)) {
-    // The CMS holds the editor session: never framed, and no window handle from the
-    // storefront pages (same origin, custom code) reaches it
-    Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+    // The CMS holds the editor session: no window handle from the storefront pages (same
+    // origin, custom code) reaches it; its own login popups, as a store own OAuth, keep
+    // their opener
+    Astro.response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+  }
+  if (/^\/admin(\/|$)/.test(urlPath)) {
+    // and it is never framed
     Astro.response.headers.set('Content-Security-Policy', "frame-ancestors 'none'");
   }
   const routeContext = {

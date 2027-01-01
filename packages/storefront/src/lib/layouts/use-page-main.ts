@@ -8,7 +8,6 @@ import { bannerListCmsField } from '@@sf/composables/use-banner';
 import { useSharedData } from '@@sf/composables/use-shared-data';
 import { useProductShelf } from '@@sf/composables/use-product-shelf';
 import { useSearchShowcase } from '@@sf/composables/use-search-showcase';
-import { escapeHTML } from '../../helpers/inline-data';
 
 export type Props = {
   routeContext: RouteContext;
@@ -242,20 +241,12 @@ export const usePageSections = async <T extends CustomSection = CustomSection>
             },
           };
           return;
-        case 'custom-html': {
-          let html: string = sectionContent.html || '';
-          if (html && routeContext.isPreview) {
-            // CMS preview, framed by the CMS on the same origin: the section scripts and
-            // embeds run isolated, in an opaque origin
-            html = `<iframe sandbox="allow-scripts" srcdoc="${escapeHTML(html)}"`
-              + ' style="display:block;width:100%;min-height:160px;border:0"></iframe>';
-          }
+        case 'custom-html':
           sections[index] = {
             type,
-            props: { html },
+            props: { html: sectionContent.html || '' },
           };
           return;
-        }
         case 'content-entry':
           sections[index] = {
             type,

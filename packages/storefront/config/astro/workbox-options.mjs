@@ -1,7 +1,7 @@
 export const workboxOptions = {
   navigateFallback: '/~fallback',
   // the CMS and its preview always come from the network
-  navigateFallbackDenylist: [/^\/admin(\/|$)/, /^\/~preview(\/|$)/],
+  navigateFallbackDenylist: [/^\/(admin|~preview)([/?]|$)/],
   globDirectory: 'dist/client',
   globPatterns: [],
   globIgnores: ['admin/**/*'],
