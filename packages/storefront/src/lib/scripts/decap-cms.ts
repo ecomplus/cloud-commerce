@@ -193,6 +193,8 @@ const startCmsLogin = () => {
     return true;
   }
   try {
+    // the login returns to a new page: page memory (storage blocked) does not survive it
+    if ((window.sessionStorage as any).memoryFallback) throw new Error('No session storage');
     // each attempt replaces the previous one
     window.sessionStorage.setItem(pendingLoginKey, `${Date.now()}`);
     if (route) {
@@ -398,6 +400,9 @@ if (!import.meta.env.SSR) {
     const startCms = async () => {
       // the catalog only fills CMS options: it never keeps the CMS closed
       await Promise.allSettled(promises);
+      (['categories', 'brands', 'collections', 'products'] as const).forEach((resource) => {
+        if (!storeData[resource]) storeData[resource] = [];
+      });
       authAndInitCms(storeData);
     };
     if (isCmsPage) {
