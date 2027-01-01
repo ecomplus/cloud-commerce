@@ -39,10 +39,12 @@ export function useCmsPreview<
       field,
       subfield,
       id,
+      nonce: new URLSearchParams(window.location.search).get('cms_nonce'),
     };
     window.parent.postMessage(openMessage, window.location.origin);
     window.addEventListener('message', (event) => {
-      if (event.origin !== window.location.origin || event.data.id !== id) return;
+      // sent by the CMS window (store origin), this preview runs in an opaque origin
+      if (event.origin !== window.location.origin || event.data?.id !== id) return;
       if (!event.data.data) {
         console.log('Unexpected CMS preview message', event.data);
         return;

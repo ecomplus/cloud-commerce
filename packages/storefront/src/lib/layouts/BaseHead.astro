@@ -245,9 +245,23 @@ if (
   inlineJSONLdOffer = toInlineJSON(productJSONLd);
 }
 const generator = `e-com.plus @cloudcommerce/storefront, ${Astro.generator}`;
+// The CMS preview runs in an opaque origin (sandboxed), also after following a link there,
+// without Web Storage or cookies: page memory instead, so the storefront scripts keep
+// working; nothing changes where storage is available
+const storageFallback = 'try{(function(){var mem=function(){var d=Object.create(null);'
+  + 'return{memoryFallback:true,get length(){return Object.keys(d).length},'
+  + 'key:function(i){var k=Object.keys(d)[i];return k===undefined?null:k},'
+  + 'getItem:function(k){k=String(k);return k in d?d[k]:null},'
+  + 'setItem:function(k,v){d[String(k)]=String(v)},'
+  + 'removeItem:function(k){delete d[String(k)]},clear:function(){d=Object.create(null)}}};'
+  + '["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){'
+  + 'Object.defineProperty(window,n,{value:mem(),configurable:true})}});'
+  + 'try{document.cookie}catch(e){Object.defineProperty(document,"cookie",'
+  + '{get:function(){return""},set:function(){},configurable:true})}})()}catch(e){}';
 ---
 
 <meta charset="UTF-8">
+<script is:inline set:html={storageFallback} />
 <meta name="viewport" content="width=device-width">
 <meta name="theme-color" content={primaryColor}>
 <link rel="icon" type="image/png" href={favicon} sizes="32x32" />
