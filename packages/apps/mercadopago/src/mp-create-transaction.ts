@@ -190,7 +190,7 @@ export default async (appData: AppModuleBody) => {
 
   try {
     const headers = {
-      Authorization: `Bearer ${process.env.MERCADOPAGO_TOKEN}`,
+      'Authorization': `Bearer ${process.env.MERCADOPAGO_TOKEN}`,
       'Content-Type': 'application/json',
       'X-Idempotency-Key': orderId,
     };
@@ -319,7 +319,8 @@ export default async (appData: AppModuleBody) => {
     if (error.response) {
       const { status, data } = error.response;
       if (status !== 401 && status !== 403) {
-        err.payment = JSON.stringify(payment);
+        // Card token (from the credit card hash) out of logs
+        err.payment = JSON.stringify({ ...payment, token: undefined });
         err.status = status;
         if (typeof data.message === 'string' && data.message) {
           message = data.message;

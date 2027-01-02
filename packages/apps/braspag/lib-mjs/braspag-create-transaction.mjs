@@ -171,8 +171,9 @@ const createTransaction = async ({ params, application }) => {
     if (error.code && error.code === 'ECONNABORTED' && message.includes('timeout')) {
       message = 'Braspag API timed out trying to create the transaction';
     } else if (error.response) {
-      logger.warn(error.response);
       const { status, data } = error.response;
+      // Not the whole response: its raw request has the merchant key header
+      logger.warn(`Braspag responded ${status} for ${orderId}`, { status, data });
       if (status !== 401 && status !== 403) {
         err.payment = JSON.stringify(transaction);
         err.status = status;
