@@ -60,7 +60,8 @@ curl --silent --request POST \
     "ttf",
     "woff",
     "woff2",
-    "css"
+    "css",
+    "js"
   ],
   "EnableAccessControlOriginHeader": true,
   "DisableCookies": true,
