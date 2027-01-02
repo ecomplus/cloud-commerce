@@ -1,4 +1,5 @@
 import type { Resource, Customers } from '@cloudcommerce/api/types';
+import { createHash } from 'node:crypto';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { logger } from 'firebase-functions/v1';
@@ -80,6 +81,16 @@ const checkFirebaseAuth = async (authToken: string) => {
   }
 };
 
+/* Customer tokens are no longer accepted once the store API key is replaced,
+so each one is saved along with a fingerprint of the credentials that issued it. */
+const getApiAuthHash = () => {
+  const { apiAuth: { authenticationId, apiKey } } = getEnv();
+  return createHash('sha256')
+    .update(`${authenticationId}:${apiKey}`)
+    .digest('hex')
+    .slice(0, 16);
+};
+
 export const getCustomerToken = async (customer: Partial<Customers>) => {
   const customerId = customer._id;
   if (!customerId) return null;
@@ -89,17 +100,26 @@ export const getCustomerToken = async (customer: Partial<Customers>) => {
     customer_id: string,
     access_token: string,
     expires: string,
+    api_auth_hash?: string,
   };
-  const expires = storedToken?.expires;
-  if (expires && new Date(expires).getTime() - Date.now() >= 2 * 60 * 1000) {
-    return storedToken;
+  const apiAuthHash = getApiAuthHash();
+  if (
+    storedToken?.expires
+    && storedToken.api_auth_hash === apiAuthHash
+    && new Date(storedToken.expires).getTime() - Date.now() >= 2 * 60 * 1000
+  ) {
+    return {
+      access_token: storedToken.access_token,
+      expires: storedToken.expires,
+      customer_id: storedToken.customer_id,
+    };
   }
   const permissions: ApiPermissions = { '*': ['all'] };
   if (customer.enabled === false) {
     permissions.orders = ['GET', 'PATCH'];
   }
   const customerToken = await generateAccessToken(customerId, permissions);
-  docRef.set(customerToken).catch(logger.error);
+  docRef.set({ ...customerToken, api_auth_hash: apiAuthHash }).catch(logger.error);
   return customerToken;
 };
 
