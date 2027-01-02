@@ -1,11 +1,31 @@
 import type { ApiError, Orders, Customers } from '@cloudcommerce/api/types';
 import type { ApiEventHandler } from '@cloudcommerce/firebase/lib/helpers/pubsub';
 import type { PaymentHistoryEntry, FulfillmentsEntry } from './util/emails-utils';
-import { logger } from '@cloudcommerce/firebase/lib/config';
+import config, { logger } from '@cloudcommerce/firebase/lib/config';
 import api from '@cloudcommerce/api';
 import { sendEmail } from '@cloudcommerce/emails';
 import { getStore, getMailRender } from './util/emails-utils';
 import getMailTempl from './util/get-mail-templ';
+
+/* Mailjet app sends the same order emails with merchant templates, true while it's
+active with a Mailjet account, so customers are not emailed twice */
+const checkMailjetOrderEmails = async (evName: string) => {
+  const { data: { result: [mailjetApp] } } = await api.get('applications', {
+    params: { app_id: config.get().apps.mailjet.appId, state: 'active' },
+    fields: ['data', 'hidden_data'] as const,
+    limit: 1,
+  });
+  if (!mailjetApp) return false;
+  const mailjetData = { ...mailjetApp.data, ...mailjetApp.hidden_data };
+  if (Array.isArray(mailjetData.ignore_events) && mailjetData.ignore_events.includes(evName)) {
+    return false;
+  }
+  const { MAILJET_KEY, MAILJET_SECRET } = process.env;
+  return Boolean(
+    (mailjetData.mailjet_key && mailjetData.mailjet_secret)
+    || (MAILJET_KEY && MAILJET_SECRET),
+  );
+};
 
 const handleApiEvent: ApiEventHandler = async ({
   evName,
@@ -29,6 +49,10 @@ const handleApiEvent: ApiEventHandler = async ({
     return field === 'payments_history' || field === 'fulfillments';
   }) as Array<'payments_history' | 'fulfillments'>;
   if (!modifiedFields.length) {
+    return null;
+  }
+  if (await checkMailjetOrderEmails(evName)) {
+    logger.info('Skipping order emails sent by Mailjet app', { orderId: order._id });
     return null;
   }
   const lang = appData.lang === 'Inglês' ? 'en_us' : (store.lang || 'pt_br');
