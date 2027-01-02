@@ -130,8 +130,11 @@ const useSearchShowcase = (props: Props) => {
   }
   const products = shallowReactive<SearchItem[]>(props.products || []);
   const searchEngine = props.searchEngine || new SearchEngine({ debounce: 50 });
-  if (term === undefined && !import.meta.env.SSR) {
+  let hasUrlTerm = false;
+  if (!import.meta.env.SSR && (term === undefined || (!term && canUseUrlParams))) {
+    // `null` or empty when server (or CMS content) has no term for the page
     term = new URLSearchParams(window.location.search).get('q') || null;
+    hasUrlTerm = Boolean(term);
   }
   if (term !== undefined) {
     searchEngine.term.value = term;
@@ -150,7 +153,8 @@ const useSearchShowcase = (props: Props) => {
       searchEngine.params[field] = value;
     });
   }
-  let hasChangedInitParams = false;
+  // Server doesn't read `?q=`, so prerendered products are never filtered by it
+  let hasChangedInitParams = canUseUrlParams && hasUrlTerm;
   if (urlParams) {
     Object.keys(urlParams).forEach((param) => {
       if (!urlParams[param]) return;

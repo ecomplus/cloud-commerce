@@ -30,16 +30,17 @@ export const pageHeroCmsFields = ({
 }) as const satisfies CmsFields;
 
 type PageContentHero = Exclude<PageContent['hero'], undefined>;
-const now = Date.now();
 const parseBanners = (banners: PageContentHero['slides']) => {
+  // Must be read on each call, SSR instances stay up for long after module load
+  const now = Date.now();
   const validBanners: UseBannerProps[] = [];
   banners?.forEach(({
     startsAt,
     endsAt,
     ...bannerProps
   }) => {
-    if (startsAt && new Date(startsAt).getTime() < now) return;
-    if (endsAt && new Date(endsAt).getTime() > now) return;
+    if (startsAt && new Date(startsAt).getTime() > now) return;
+    if (endsAt && new Date(endsAt).getTime() < now) return;
     validBanners.push(bannerProps);
   });
   return validBanners;
